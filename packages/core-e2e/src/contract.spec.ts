@@ -40,33 +40,30 @@ describe.each([...packageManagers])("%s", packageManager => {
   it("should find direct and transitive production dependencies by default", async () => {
     const result = await check({});
 
-    expect(namesAndVersions(result.allowedLicenses)).toEqual([
-      "@license-cop/uses-isc-test-package@0.0.1"
-    ]);
-    expect(namesAndVersions(result.forbiddenLicenses)).toEqual([
-      "@license-cop/isc-test-package@1.2.3"
-    ]);
+    const namesAndVersionsResult = namesAndVersions(result.allowedLicenses);
+    expect(namesAndVersionsResult).toEqual(["@license-cop/uses-isc-test-package@0.0.1"]);
+    const namesAndVersionsResult2 = namesAndVersions(result.forbiddenLicenses);
+    expect(namesAndVersionsResult2).toEqual(["@license-cop/isc-test-package@1.2.3"]);
     expect(result.noLicenses.size).toBe(0);
   });
 
   it("should also find dev dependencies when including them", async () => {
     const result = await check({ includeDevDependencies: true });
 
-    expect(namesAndVersions(result.allowedLicenses)).toEqual([
+    const namesAndVersionsResult = namesAndVersions(result.allowedLicenses);
+    expect(namesAndVersionsResult).toEqual([
       "@license-cop/mit-test-package@4.5.6",
       "@license-cop/uses-isc-test-package@0.0.1"
     ]);
-    expect(namesAndVersions(result.forbiddenLicenses)).toEqual([
-      "@license-cop/isc-test-package@1.2.3"
-    ]);
+    const namesAndVersionsResult2 = namesAndVersions(result.forbiddenLicenses);
+    expect(namesAndVersionsResult2).toEqual(["@license-cop/isc-test-package@1.2.3"]);
   });
 
   it("should only find dev dependencies when scanning dev dependencies only", async () => {
     const result = await check({ devDependenciesOnly: true });
 
-    expect(namesAndVersions(result.allowedLicenses)).toEqual([
-      "@license-cop/mit-test-package@4.5.6"
-    ]);
+    const namesAndVersionsResult = namesAndVersions(result.allowedLicenses);
+    expect(namesAndVersionsResult).toEqual(["@license-cop/mit-test-package@4.5.6"]);
     expect(result.forbiddenLicenses.size).toBe(0);
   });
 });
@@ -103,20 +100,17 @@ describe.each([...packageManagers])("%s with an optional dependency", packageMan
   it("should find it by default", async () => {
     const result = await check({});
 
-    expect(namesAndVersions(result.allowedLicenses)).toEqual([
-      "@license-cop/mit-test-package@4.5.6"
-    ]);
-    expect(namesAndVersions(result.forbiddenLicenses)).toEqual([
-      "@license-cop/isc-test-package@1.2.3"
-    ]);
+    const namesAndVersionsResult = namesAndVersions(result.allowedLicenses);
+    expect(namesAndVersionsResult).toEqual(["@license-cop/mit-test-package@4.5.6"]);
+    const namesAndVersionsResult2 = namesAndVersions(result.forbiddenLicenses);
+    expect(namesAndVersionsResult2).toEqual(["@license-cop/isc-test-package@1.2.3"]);
   });
 
   it("should find it when including dev dependencies", async () => {
     const result = await check({ includeDevDependencies: true });
 
-    expect(namesAndVersions(result.forbiddenLicenses)).toEqual([
-      "@license-cop/isc-test-package@1.2.3"
-    ]);
+    const namesAndVersionsResult = namesAndVersions(result.forbiddenLicenses);
+    expect(namesAndVersionsResult).toEqual(["@license-cop/isc-test-package@1.2.3"]);
   });
 
   it("should not find it when scanning dev dependencies only", async () => {

@@ -64,11 +64,13 @@ describe("parseCliArgs", () => {
   });
 
   it.each([[["-v"]], [["--version"]]])("should parse %p as a version invocation", args => {
-    expect(parseCliArgs(args, defaultDirectory)).toEqual({ kind: "version" });
+    const cliArgs = parseCliArgs(args, defaultDirectory);
+    expect(cliArgs).toEqual({ kind: "version" });
   });
 
   it.each([[["-h"]], [["--help"]]])("should parse %p as a help invocation", args => {
-    expect(parseCliArgs(args, defaultDirectory)).toEqual({ kind: "help" });
+    const cliArgs = parseCliArgs(args, defaultDirectory);
+    expect(cliArgs).toEqual({ kind: "help" });
   });
 
   it.each([

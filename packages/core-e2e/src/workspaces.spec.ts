@@ -49,12 +49,10 @@ describe.each([...packageManagers])("%s workspace root", packageManager => {
   it("should find the dependencies of every member", async () => {
     const result = await check(project.path);
 
-    expect(namesAndVersions(result.allowedLicenses)).toEqual([
-      "@license-cop/mit-test-package@4.5.6"
-    ]);
-    expect(namesAndVersions(result.forbiddenLicenses)).toEqual([
-      "@license-cop/isc-test-package@1.2.3"
-    ]);
+    const namesAndVersionsResult = namesAndVersions(result.allowedLicenses);
+    expect(namesAndVersionsResult).toEqual(["@license-cop/mit-test-package@4.5.6"]);
+    const namesAndVersionsResult2 = namesAndVersions(result.forbiddenLicenses);
+    expect(namesAndVersionsResult2).toEqual(["@license-cop/isc-test-package@1.2.3"]);
   });
 
   it("should not report the members themselves", async () => {
@@ -64,50 +62,47 @@ describe.each([...packageManagers])("%s workspace root", packageManager => {
   });
 });
 
-describe.each(packageManagers.filter(givesEachMemberOwnNodeModules))(
-  "%s workspace member",
-  packageManager => {
-    let project: Project;
+const filterResult = packageManagers.filter(givesEachMemberOwnNodeModules);
+describe.each(filterResult)("%s workspace member", packageManager => {
+  let project: Project;
 
-    beforeAll(async () => {
-      project = await createWorkspace(packageManager);
-    });
+  beforeAll(async () => {
+    project = await createWorkspace(packageManager);
+  });
 
-    afterAll(async () => {
-      await project.remove();
-    });
+  afterAll(async () => {
+    await project.remove();
+  });
 
-    it("should find the member's dependencies", async () => {
-      const result = await check(project.memberPath("a"));
+  it("should find the member's dependencies", async () => {
+    const memberPathResult = project.memberPath("a");
+    const result = await check(memberPathResult);
 
-      expect(namesAndVersions(result.allowedLicenses)).toEqual([
-        "@license-cop/mit-test-package@4.5.6"
-      ]);
-    });
-  }
-);
+    const namesAndVersionsResult = namesAndVersions(result.allowedLicenses);
+    expect(namesAndVersionsResult).toEqual(["@license-cop/mit-test-package@4.5.6"]);
+  });
+});
 
-describe.each(packageManagers.filter(name => !givesEachMemberOwnNodeModules(name)))(
-  "%s workspace member",
-  packageManager => {
-    let project: Project;
+const filterResult2 = packageManagers.filter(name => !givesEachMemberOwnNodeModules(name));
+describe.each(filterResult2)("%s workspace member", packageManager => {
+  let project: Project;
 
-    beforeAll(async () => {
-      project = await createWorkspace(packageManager);
-    });
+  beforeAll(async () => {
+    project = await createWorkspace(packageManager);
+  });
 
-    afterAll(async () => {
-      await project.remove();
-    });
+  afterAll(async () => {
+    await project.remove();
+  });
 
-    it("should be refused, pointing at the workspace root", async () => {
-      const act = check(project.memberPath("a"));
+  it("should be refused, pointing at the workspace root", async () => {
+    const memberPathResult = project.memberPath("a");
+    const act = check(memberPathResult);
 
-      await expect(act).rejects.toThrow(NotInstalledError);
-      await expect(act).rejects.toThrow("workspace root");
-    });
-  }
-);
+    await expect(act).rejects.toThrow(NotInstalledError);
+    await expect(act).rejects.toThrow("workspace root");
+  });
+});
 
 const namesAndVersions = (packages: CheckLicensesResult[keyof CheckLicensesResult]) =>
   [...packages].map(pkg => `${pkg.name}@${pkg.version}`).sort();

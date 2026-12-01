@@ -27,7 +27,8 @@ export const createTempDir = async (options: CreateTempDirOptions = {}): Promise
   const root = process.env[tempRootEnvVariable] ?? tmpdir();
   await mkdir(root, { recursive: true });
 
-  const created = await mkdtemp(join(root, prefix));
+  const joinedPath = join(root, prefix);
+  const created = await mkdtemp(joinedPath);
 
   // On macOS the temp dir sits behind a /var -> /private/var symlink
   const path = await realpath(created);
@@ -37,7 +38,8 @@ export const createTempDir = async (options: CreateTempDirOptions = {}): Promise
       const fullPath = join(path, relativePath);
       const serialized = typeof contents === "string" ? contents : JSON.stringify(contents);
 
-      await mkdir(dirname(fullPath), { recursive: true });
+      const fullDirectory = dirname(fullPath);
+      await mkdir(fullDirectory, { recursive: true });
       await writeFile(fullPath, serialized);
     }
   };

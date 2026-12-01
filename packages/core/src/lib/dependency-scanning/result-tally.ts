@@ -33,11 +33,15 @@ export class ResultTally {
   }
 
   toResult(): CheckLicensesResult {
+    const valuesResult = this.allowedPackages.values();
+    const valuesResult2 = this.allowedLicenses.values();
+    const valuesResult3 = this.noLicenses.values();
+    const valuesResult4 = this.forbiddenLicenses.values();
     return {
-      allowedPackages: new Set(this.allowedPackages.values()),
-      allowedLicenses: new Set(this.allowedLicenses.values()),
-      noLicenses: new Set(this.noLicenses.values()),
-      forbiddenLicenses: new Set(this.forbiddenLicenses.values())
+      allowedPackages: new Set(valuesResult),
+      allowedLicenses: new Set(valuesResult2),
+      noLicenses: new Set(valuesResult3),
+      forbiddenLicenses: new Set(valuesResult4)
     };
   }
 }

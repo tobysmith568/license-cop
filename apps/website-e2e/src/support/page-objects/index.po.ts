@@ -9,21 +9,27 @@ export class IndexPageObject {
   hero = () => new IndexHeroComponent(this.page);
 
   containsTheWhyCheckLicensesHeading = async () => {
-    await expect(
-      this.page.getByRole("heading", { name: /why check your licenses\?/i, level: 2 })
-    ).toBeVisible();
+    const whyCheckYourLicensesHeading = this.page.getByRole("heading", {
+      name: /why check your licenses\?/i,
+      level: 2
+    });
+    await expect(whyCheckYourLicensesHeading).toBeVisible();
   };
 
   containsTheWhyLicenseCopHeading = async () => {
-    await expect(
-      this.page.getByRole("heading", { name: /why license-cop\?/i, level: 2 })
-    ).toBeVisible();
+    const whyLicenseCopHeading = this.page.getByRole("heading", {
+      name: /why license-cop\?/i,
+      level: 2
+    });
+    await expect(whyLicenseCopHeading).toBeVisible();
   };
 
   containsTheHowToGetStartedHeading = async () => {
-    await expect(
-      this.page.getByRole("heading", { name: /how to get started/i, level: 2 })
-    ).toBeVisible();
+    const howToGetStartedHeading = this.page.getByRole("heading", {
+      name: /how to get started/i,
+      level: 2
+    });
+    await expect(howToGetStartedHeading).toBeVisible();
   };
 
   footer = () => new FooterComponent(this.page);
@@ -33,12 +39,14 @@ class IndexHeroComponent {
   constructor(private readonly page: Page) {}
 
   containsTheTitle = async () => {
-    await expect(
-      this.page.getByRole("heading", { name: "License-Cop", level: 1, exact: true }).first()
-    ).toBeVisible();
+    const firstResult = this.page
+      .getByRole("heading", { name: "License-Cop", level: 1, exact: true })
+      .first();
+    await expect(firstResult).toBeVisible();
   };
 
   containsTheInstallCommand = async () => {
-    await expect(this.page.getByText(/npm install license-cop --save-dev/i)).toBeVisible();
+    const locator = this.page.getByText(/npm install license-cop --save-dev/i);
+    await expect(locator).toBeVisible();
   };
 }

@@ -1,10 +1,12 @@
 import { z } from "zod";
 import { ConfigError } from "./config-error";
 
+const stringResult = z.string();
+const stringResult2 = z.string();
 const rawConfigParser = z.object({
   extends: z.string().optional(),
-  licenses: z.array(z.string()).optional(),
-  packages: z.array(z.string()).optional(),
+  licenses: z.array(stringResult).optional(),
+  packages: z.array(stringResult2).optional(),
   includeDevDependencies: z.boolean().optional(),
   devDependenciesOnly: z.boolean().optional(),
   directory: z.string().optional()

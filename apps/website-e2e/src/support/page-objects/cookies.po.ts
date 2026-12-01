@@ -8,13 +8,16 @@ export class CookiesPageObject {
   header = () => new HeaderComponent(this.page);
 
   containsTheMainHeading = async () => {
-    await expect(
-      this.page.getByRole("heading", { name: /cookies policy/i, level: 1 })
-    ).toBeVisible();
+    const cookiesPolicyHeading = this.page.getByRole("heading", {
+      name: /cookies policy/i,
+      level: 1
+    });
+    await expect(cookiesPolicyHeading).toBeVisible();
   };
 
   containsTheContactUsHeading = async () => {
-    await expect(this.page.getByRole("heading", { name: /contact us/i, level: 2 })).toBeVisible();
+    const contactUsHeading = this.page.getByRole("heading", { name: /contact us/i, level: 2 });
+    await expect(contactUsHeading).toBeVisible();
   };
 
   footer = () => new FooterComponent(this.page);

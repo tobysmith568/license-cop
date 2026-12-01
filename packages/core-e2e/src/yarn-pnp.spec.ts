@@ -39,20 +39,20 @@ describe.each<PackageManager>(["yarn-3-pnp", "yarn-4-pnp"])("%s", packageManager
     });
 
     it("should have been installed outside a zip, or this tests nothing", async () => {
-      const stats = await stat(join(project.path, ".yarn", "unplugged"));
+      const unpluggedPath = join(project.path, ".yarn", "unplugged");
+      const stats = await stat(unpluggedPath);
 
-      expect(stats.isDirectory()).toBe(true);
+      const isDirectoryResult = stats.isDirectory();
+      expect(isDirectoryResult).toBe(true);
     });
 
     it("should still find it and what it depends on", async () => {
       const result = await check(project);
 
-      expect(namesAndVersions(result.allowedLicenses)).toEqual([
-        "@license-cop/uses-isc-test-package@0.0.1"
-      ]);
-      expect(namesAndVersions(result.forbiddenLicenses)).toEqual([
-        "@license-cop/isc-test-package@1.2.3"
-      ]);
+      const namesAndVersionsResult = namesAndVersions(result.allowedLicenses);
+      expect(namesAndVersionsResult).toEqual(["@license-cop/uses-isc-test-package@0.0.1"]);
+      const namesAndVersionsResult2 = namesAndVersions(result.forbiddenLicenses);
+      expect(namesAndVersionsResult2).toEqual(["@license-cop/isc-test-package@1.2.3"]);
     });
   });
 
@@ -66,7 +66,8 @@ describe.each<PackageManager>(["yarn-3-pnp", "yarn-4-pnp"])("%s", packageManager
 
       project = await createProject({ packageManager, packageJson });
 
-      await rm(join(project.path, ".yarn", "install-state.gz"), { force: true });
+      const installStateGzPath = join(project.path, ".yarn", "install-state.gz");
+      await rm(installStateGzPath, { force: true });
     });
 
     afterAll(async () => {
@@ -76,9 +77,8 @@ describe.each<PackageManager>(["yarn-3-pnp", "yarn-4-pnp"])("%s", packageManager
     it("should still find the dependencies", async () => {
       const result = await check(project);
 
-      expect(namesAndVersions(result.forbiddenLicenses)).toEqual([
-        "@license-cop/isc-test-package@1.2.3"
-      ]);
+      const namesAndVersionsResult = namesAndVersions(result.forbiddenLicenses);
+      expect(namesAndVersionsResult).toEqual(["@license-cop/isc-test-package@1.2.3"]);
     });
   });
 });

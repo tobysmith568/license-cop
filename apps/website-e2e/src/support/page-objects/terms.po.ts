@@ -8,13 +8,16 @@ export class TermsPageObject {
   header = () => new HeaderComponent(this.page);
 
   containsTheMainHeading = async () => {
-    await expect(
-      this.page.getByRole("heading", { name: /terms and conditions \(“terms”\)/i, level: 1 })
-    ).toBeVisible();
+    const termsAndConditionsTermsHeading = this.page.getByRole("heading", {
+      name: /terms and conditions \(“terms”\)/i,
+      level: 1
+    });
+    await expect(termsAndConditionsTermsHeading).toBeVisible();
   };
 
   containsTheContactUsHeading = async () => {
-    await expect(this.page.getByRole("heading", { name: /contact us/i, level: 2 })).toBeVisible();
+    const contactUsHeading = this.page.getByRole("heading", { name: /contact us/i, level: 2 });
+    await expect(contactUsHeading).toBeVisible();
   };
 
   footer = () => new FooterComponent(this.page);

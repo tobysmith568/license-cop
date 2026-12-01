@@ -37,7 +37,10 @@ for (const moduleName of moduleNames) {
   searchPlaces.push(...generateSearchPlaces(moduleName));
 }
 
-const json5Loader: Loader = (_filepath, content) => Promise.resolve(json5Parse(content));
+const json5Loader: Loader = (_filepath, content) => {
+  const parsed = json5Parse(content);
+  return Promise.resolve(parsed);
+};
 
 /**
  * Looks for a config in the directory, loading it the way a normal run would. Resolves to `null`

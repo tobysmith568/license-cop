@@ -28,7 +28,8 @@ const toChildren = (nodes: FakeNode[]): Map<string, Node | Link> => {
   const children = new Map<string, Node | Link>();
 
   for (const node of nodes) {
-    children.set(node.name, toArboristNode(node));
+    const arboristNode = toArboristNode(node);
+    children.set(node.name, arboristNode);
   }
 
   return children;

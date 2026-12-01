@@ -8,12 +8,12 @@ import directive from "remark-directive";
 import { fileURLToPath } from "url";
 import admonitionsPlugin from "./plugins/admonitions";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const currentFilePath = fileURLToPath(import.meta.url);
+const currentDirectory = dirname(currentFilePath);
 
 const webmanifestOptions: WebmanifestOptions = {
   name: "License-Cop",
-  icon: __dirname + "/src/images/favicon.svg",
+  icon: currentDirectory + "/src/images/favicon.svg",
   short_name: "License-Cop",
   description: "Yet another license checker tool for your dependencies; focused on simplicity.",
   start_url: "/",

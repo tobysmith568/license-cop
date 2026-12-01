@@ -8,13 +8,16 @@ export class PrivacyPageObject {
   header = () => new HeaderComponent(this.page);
 
   containsTheMainHeading = async () => {
-    await expect(
-      this.page.getByRole("heading", { name: /privacy policy/i, level: 1 })
-    ).toBeVisible();
+    const privacyPolicyHeading = this.page.getByRole("heading", {
+      name: /privacy policy/i,
+      level: 1
+    });
+    await expect(privacyPolicyHeading).toBeVisible();
   };
 
   containsTheContactUsHeading = async () => {
-    await expect(this.page.getByRole("heading", { name: /contact us/i, level: 2 })).toBeVisible();
+    const contactUsHeading = this.page.getByRole("heading", { name: /contact us/i, level: 2 });
+    await expect(contactUsHeading).toBeVisible();
   };
 
   footer = () => new FooterComponent(this.page);

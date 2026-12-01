@@ -74,7 +74,8 @@ describe("resolveCheckOptions", () => {
 
     const { options } = await resolveCheckOptions(dir.path, noFlag);
 
-    expect(options.allowedLicenses.sort()).toEqual(["ISC", "MIT"]);
+    const sortResult = options.allowedLicenses.sort();
+    expect(sortResult).toEqual(["ISC", "MIT"]);
   });
 
   it("should report what it's doing through onVerbose", async () => {

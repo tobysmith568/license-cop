@@ -36,11 +36,11 @@ const writeProjectPackageJson = (dir: MemoryDir) => {
 };
 
 const writePackage = (dir: MemoryDir, path: string, name: string, dependencies?: string[]) => {
-  const dependencyVersions = Object.fromEntries(
-    (dependencies ?? []).map(dependency => [dependency, "1.0.0"])
-  );
+  const mapResult = (dependencies ?? []).map(dependency => [dependency, "1.0.0"]);
+  const dependencyVersions = Object.fromEntries(mapResult);
 
-  dir.fileSystem.addFile(join(path, "package.json"), {
+  const packageJsonPath = join(path, "package.json");
+  dir.fileSystem.addFile(packageJsonPath, {
     name,
     version: "1.0.0",
     license: "MIT",
@@ -77,12 +77,8 @@ const createPnpmProject = (dir: MemoryDir): Gateways => {
 
   const node = (name: string, dependencies?: PnpmDependencyNode[]) => {
     const path = join(virtualStore, `${name}@1.0.0`, "node_modules", name);
-    writePackage(
-      dir,
-      path,
-      name,
-      dependencies?.map(dependency => dependency.name)
-    );
+    const mapResult = dependencies?.map(dependency => dependency.name);
+    writePackage(dir, path, name, mapResult);
 
     return fakeDependencyNode(name, "1.0.0", path, dependencies);
   };
@@ -124,17 +120,36 @@ const createBunIsolatedProject = (dir: MemoryDir): Gateways => {
 
   const link = (linkPath: string, target: string) => dir.fileSystem.addSymlink(linkPath, target);
 
-  writePackage(dir, store("prod"), "prod", ["prod-child"]);
-  writePackage(dir, store("prod-child"), "prod-child");
-  writePackage(dir, store("dev"), "dev", ["dev-child"]);
-  writePackage(dir, store("dev-child"), "dev-child");
-  writePackage(dir, store("optional"), "optional");
+  const prodStore = store("prod");
+  writePackage(dir, prodStore, "prod", ["prod-child"]);
+  const prodChildStore = store("prod-child");
+  writePackage(dir, prodChildStore, "prod-child");
+  const devStore = store("dev");
+  writePackage(dir, devStore, "dev", ["dev-child"]);
+  const devChildStore = store("dev-child");
+  writePackage(dir, devChildStore, "dev-child");
+  const optionalStore = store("optional");
+  writePackage(dir, optionalStore, "optional");
 
-  link(join(modulesDir, "prod"), store("prod"));
-  link(join(modulesDir, "dev"), store("dev"));
-  link(join(modulesDir, "optional"), store("optional"));
-  link(join(dirname(store("prod")), "prod-child"), store("prod-child"));
-  link(join(dirname(store("dev")), "dev-child"), store("dev-child"));
+  const prodPath = join(modulesDir, "prod");
+  const prodStore2 = store("prod");
+  link(prodPath, prodStore2);
+  const devPath = join(modulesDir, "dev");
+  const devStore2 = store("dev");
+  link(devPath, devStore2);
+  const optionalPath = join(modulesDir, "optional");
+  const optionalStore2 = store("optional");
+  link(optionalPath, optionalStore2);
+  const prodStore3 = store("prod");
+  const ancestorDirectory = dirname(prodStore3);
+  const prodChildPath = join(ancestorDirectory, "prod-child");
+  const prodChildStore2 = store("prod-child");
+  link(prodChildPath, prodChildStore2);
+  const devStore3 = store("dev");
+  const ancestorDirectory2 = dirname(devStore3);
+  const devChildPath = join(ancestorDirectory2, "dev-child");
+  const devChildStore2 = store("dev-child");
+  link(devChildPath, devChildStore2);
 
   return {};
 };
@@ -148,12 +163,14 @@ const createYarnPnpProject = (dir: MemoryDir): Gateways => {
     const directory = join(dir.path, ".yarn", "cache", `${name}.zip`, "node_modules", name);
     writePackage(dir, directory, name, dependencies);
 
+    const mapResult = (dependencies ?? []).map(dependency => [
+      dependency,
+      `${dependency}@npm:1.0.0`
+    ]);
     return {
       id: `${name}@npm:1.0.0`,
       directory,
-      dependencies: Object.fromEntries(
-        (dependencies ?? []).map(dependency => [dependency, `${dependency}@npm:1.0.0`])
-      )
+      dependencies: Object.fromEntries(mapResult)
     };
   };
 

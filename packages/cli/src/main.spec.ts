@@ -25,16 +25,19 @@ const createProject = async (
   dependencyKind: "dependencies" | "devDependencies" = "dependencies",
   config: object = {}
 ) => {
-  await writeJson(join(root, "package.json"), {
+  const packageJsonPath = join(root, "package.json");
+  await writeJson(packageJsonPath, {
     name: "test-project",
     version: "1.0.0",
     [dependencyKind]: { "some-dependency": "2.0.0" }
   });
-  await writeJson(join(root, ".licenses.json"), { licenses: ["MIT"], packages: [], ...config });
+  const licensesJsonPath = join(root, ".licenses.json");
+  await writeJson(licensesJsonPath, { licenses: ["MIT"], packages: [], ...config });
 
   const dependencyDirectory = join(root, "node_modules", "some-dependency");
   await mkdir(dependencyDirectory, { recursive: true });
-  await writeJson(join(dependencyDirectory, "package.json"), {
+  const packageJsonPath2 = join(dependencyDirectory, "package.json");
+  await writeJson(packageJsonPath2, {
     name: "some-dependency",
     version: "2.0.0",
     license: dependencyLicense
@@ -60,7 +63,8 @@ describe("run", () => {
     const exitCode = await run(["--help"], io, directory);
 
     expect(exitCode).toBe(0);
-    expect(io.stdoutLines.join("\n")).toContain("Usage: license-cop");
+    const joinResult = io.stdoutLines.join("\n");
+    expect(joinResult).toContain("Usage: license-cop");
   });
 
   it("should print the version and exit 0", async () => {
@@ -83,8 +87,10 @@ describe("run", () => {
     const exitCode = await run(["init"], io, directory);
 
     expect(exitCode).toBe(0);
-    const config = await readFile(join(directory, ".licenses.json"), "utf8");
-    expect(JSON.parse(config)).toMatchObject({ licenses: ["MIT", "ISC", "Apache-2.0"] });
+    const licensesJsonPath = join(directory, ".licenses.json");
+    const config = await readFile(licensesJsonPath, "utf8");
+    const parseResult = JSON.parse(config);
+    expect(parseResult).toMatchObject({ licenses: ["MIT", "ISC", "Apache-2.0"] });
     expect(io.stdoutLines).toContain("Done!");
   });
 
@@ -101,7 +107,8 @@ describe("run", () => {
 
     expect(exitCode).toBe(1);
     expect(io.stderrLines).toHaveLength(1);
-    expect(io.stderrLines[0]).toContain(join(directory, file));
+    const joinedPath = join(directory, file);
+    expect(io.stderrLines[0]).toContain(joinedPath);
     expect(io.stdoutLines).not.toContain("Done!");
   });
 
@@ -112,7 +119,8 @@ describe("run", () => {
 
     expect(exitCode).toBe(1);
     expect(io.stderrLines).toHaveLength(1);
-    const config = await readFile(join(directory, ".licenses.json"), "utf8");
+    const licensesJsonPath = join(directory, ".licenses.json");
+    const config = await readFile(licensesJsonPath, "utf8");
     expect(config).toBe("{ not valid");
   });
 
@@ -159,7 +167,8 @@ describe("run", () => {
 
     await run(["init"], io, directory);
 
-    const config = await readFile(join(directory, ".licenses.json"), "utf8");
+    const licensesJsonPath = join(directory, ".licenses.json");
+    const config = await readFile(licensesJsonPath, "utf8");
     expect(config).toBe("my own config");
   });
 
@@ -173,7 +182,8 @@ describe("run", () => {
 
   it("should only log the verbose lines when --verbose is set", async () => {
     await run(["init"], io, directory);
-    expect(io.stdoutLines.join("\n")).not.toContain("Writing config file to");
+    const joinResult = io.stdoutLines.join("\n");
+    expect(joinResult).not.toContain("Writing config file to");
 
     // The first run made a config, so init would refuse to run again in the same directory
     const otherDirectory = join(directory, "other");
@@ -182,7 +192,8 @@ describe("run", () => {
     const verboseIo = createFakeIo();
     await run(["init", "--verbose"], verboseIo, otherDirectory);
     expect(verboseIo.stdoutLines[0]).toBe("Verbose logging enabled");
-    expect(verboseIo.stdoutLines.join("\n")).toContain("Writing config file to");
+    const joinResult2 = verboseIo.stdoutLines.join("\n");
+    expect(joinResult2).toContain("Writing config file to");
   });
 
   it.each([
@@ -265,7 +276,8 @@ describe("run", () => {
   });
 
   it("should exit 1 and print the message when the config file is missing", async () => {
-    await writeJson(join(directory, "package.json"), { name: "test-project", version: "1.0.0" });
+    const packageJsonPath = join(directory, "package.json");
+    await writeJson(packageJsonPath, { name: "test-project", version: "1.0.0" });
 
     const exitCode = await run([], io, directory);
 

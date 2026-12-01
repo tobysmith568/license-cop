@@ -7,10 +7,16 @@ const packageManagerSchema = z.object({
   packageManager: z.string().optional()
 });
 
+const stringResult = z.string();
+const stringResult2 = z.string();
+const stringResult3 = z.string();
+const stringResult4 = z.string();
+const stringResult5 = z.string();
+const stringResult6 = z.string();
 const declaredDependenciesSchema = z.object({
-  dependencies: z.record(z.string(), z.string()).optional(),
-  devDependencies: z.record(z.string(), z.string()).optional(),
-  optionalDependencies: z.record(z.string(), z.string()).optional()
+  dependencies: z.record(stringResult, stringResult2).optional(),
+  devDependencies: z.record(stringResult3, stringResult4).optional(),
+  optionalDependencies: z.record(stringResult5, stringResult6).optional()
 });
 
 export type DeclaredDependencies = {

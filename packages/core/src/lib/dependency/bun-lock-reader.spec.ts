@@ -51,7 +51,8 @@ describe("FileBunLockReader", () => {
 
     const lock = await reader.read(dir.path);
 
-    expect(lock.workspaceAt("")).toEqual({ name: "root", dependencies: { leven: "3.1.0" } });
+    const workspaceAtResult = lock.workspaceAt("");
+    expect(workspaceAtResult).toEqual({ name: "root", dependencies: { leven: "3.1.0" } });
   });
 
   it("should parse every workspace member, keyed by its path", async () => {
@@ -69,17 +70,18 @@ describe("FileBunLockReader", () => {
 
     const lock = await reader.read(dir.path);
 
-    expect(
-      lock
-        .members()
-        .map(([path]) => path)
-        .sort()
-    ).toEqual(["", "packages/a", "packages/b"]);
-    expect(lock.workspaceAt("packages/a")).toEqual({
+    const sortResult = lock
+      .members()
+      .map(([path]) => path)
+      .sort();
+    expect(sortResult).toEqual(["", "packages/a", "packages/b"]);
+    const workspaceAtResult = lock.workspaceAt("packages/a");
+    expect(workspaceAtResult).toEqual({
       name: "pkg-a",
       dependencies: { leven: "3.1.0" }
     });
-    expect(lock.workspaceAt("packages/b")).toEqual({
+    const workspaceAtResult2 = lock.workspaceAt("packages/b");
+    expect(workspaceAtResult2).toEqual({
       name: "pkg-b",
       devDependencies: { "is-odd": "3.0.1" }
     });
@@ -96,7 +98,9 @@ describe("FileBunLockReader", () => {
 
     const lock = await reader.read(dir.path);
 
-    expect(lock.pathOfWorkspaceNamed("pkg-a")).toBe("packages/a");
-    expect(lock.pathOfWorkspaceNamed("missing")).toBeUndefined();
+    const pathOfWorkspaceNamedResult = lock.pathOfWorkspaceNamed("pkg-a");
+    expect(pathOfWorkspaceNamedResult).toBe("packages/a");
+    const pathOfWorkspaceNamedResult2 = lock.pathOfWorkspaceNamed("missing");
+    expect(pathOfWorkspaceNamedResult2).toBeUndefined();
   });
 });

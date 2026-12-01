@@ -29,7 +29,8 @@ describe("ZipFileSystem", () => {
 
   describe("inside a zip archive", () => {
     it("should read a file", async () => {
-      const text = await fileSystem.readText(inZip("node_modules/package/package.json"));
+      const nodeModulesPackagePackageJsonInZip = inZip("node_modules/package/package.json");
+      const text = await fileSystem.readText(nodeModulesPackagePackageJsonInZip);
 
       expect(text).toBe('{"name":"package"}');
     });
@@ -37,26 +38,33 @@ describe("ZipFileSystem", () => {
     it("should say a file in the archive is a file, and not a directory", async () => {
       const path = inZip("node_modules/package/package.json");
 
-      expect(await fileSystem.fileExists(path)).toBe(true);
-      expect(await fileSystem.directoryExists(path)).toBe(false);
+      const fileExistsResult = await fileSystem.fileExists(path);
+      expect(fileExistsResult).toBe(true);
+      const directoryExistsResult = await fileSystem.directoryExists(path);
+      expect(directoryExistsResult).toBe(false);
     });
 
     it("should say a folder in the archive is a directory, and not a file", async () => {
       const path = inZip("node_modules/package");
 
-      expect(await fileSystem.directoryExists(path)).toBe(true);
-      expect(await fileSystem.fileExists(path)).toBe(false);
+      const directoryExistsResult = await fileSystem.directoryExists(path);
+      expect(directoryExistsResult).toBe(true);
+      const fileExistsResult = await fileSystem.fileExists(path);
+      expect(fileExistsResult).toBe(false);
     });
 
     it("should say a missing file in the archive isn't there", async () => {
       const path = inZip("node_modules/package/missing.json");
 
-      expect(await fileSystem.fileExists(path)).toBe(false);
-      expect(await fileSystem.directoryExists(path)).toBe(false);
+      const fileExistsResult = await fileSystem.fileExists(path);
+      expect(fileExistsResult).toBe(false);
+      const directoryExistsResult = await fileSystem.directoryExists(path);
+      expect(directoryExistsResult).toBe(false);
     });
 
     it("should reject reading a missing file in the archive", async () => {
-      const act = fileSystem.readText(inZip("node_modules/package/missing.json"));
+      const nodeModulesPackageMissingJsonInZip = inZip("node_modules/package/missing.json");
+      const act = fileSystem.readText(nodeModulesPackageMissingJsonInZip);
 
       await expect(act).rejects.toThrow();
     });
@@ -64,34 +72,54 @@ describe("ZipFileSystem", () => {
 
   describe("outside a zip archive", () => {
     it("should read a file on the disk", async () => {
-      await writeFile(join(dir.path, "plain.txt"), "hello");
+      const plainTxtPath = join(dir.path, "plain.txt");
+      await writeFile(plainTxtPath, "hello");
 
-      const text = await fileSystem.readText(join(dir.path, "plain.txt"));
+      const plainTxtPath2 = join(dir.path, "plain.txt");
+      const text = await fileSystem.readText(plainTxtPath2);
 
       expect(text).toBe("hello");
     });
 
     it("should tell a file on the disk from a directory", async () => {
-      await mkdir(join(dir.path, "folder"));
-      await writeFile(join(dir.path, "plain.txt"), "hello");
+      const folderPath = join(dir.path, "folder");
+      await mkdir(folderPath);
+      const plainTxtPath = join(dir.path, "plain.txt");
+      await writeFile(plainTxtPath, "hello");
 
-      expect(await fileSystem.fileExists(join(dir.path, "plain.txt"))).toBe(true);
-      expect(await fileSystem.directoryExists(join(dir.path, "folder"))).toBe(true);
-      expect(await fileSystem.fileExists(join(dir.path, "folder"))).toBe(false);
-      expect(await fileSystem.directoryExists(join(dir.path, "plain.txt"))).toBe(false);
+      const plainTxtPath2 = join(dir.path, "plain.txt");
+      const fileExistsResult = await fileSystem.fileExists(plainTxtPath2);
+      expect(fileExistsResult).toBe(true);
+      const folderPath2 = join(dir.path, "folder");
+      const directoryExistsResult = await fileSystem.directoryExists(folderPath2);
+      expect(directoryExistsResult).toBe(true);
+      const folderPath3 = join(dir.path, "folder");
+      const fileExistsResult2 = await fileSystem.fileExists(folderPath3);
+      expect(fileExistsResult2).toBe(false);
+      const plainTxtPath3 = join(dir.path, "plain.txt");
+      const directoryExistsResult2 = await fileSystem.directoryExists(plainTxtPath3);
+      expect(directoryExistsResult2).toBe(false);
     });
 
     it("should say something that isn't on the disk isn't there", async () => {
-      expect(await fileSystem.fileExists(join(dir.path, "missing"))).toBe(false);
-      expect(await fileSystem.directoryExists(join(dir.path, "missing"))).toBe(false);
+      const missingPath = join(dir.path, "missing");
+      const fileExistsResult = await fileSystem.fileExists(missingPath);
+      expect(fileExistsResult).toBe(false);
+      const missingPath2 = join(dir.path, "missing");
+      const directoryExistsResult = await fileSystem.directoryExists(missingPath2);
+      expect(directoryExistsResult).toBe(false);
     });
 
     it("should resolve a real path on the disk", async () => {
-      await writeFile(join(dir.path, "plain.txt"), "hello");
+      const plainTxtPath = join(dir.path, "plain.txt");
+      await writeFile(plainTxtPath, "hello");
 
-      const resolved = await fileSystem.realpath(join(dir.path, "plain.txt"));
+      const plainTxtPath2 = join(dir.path, "plain.txt");
+      const resolved = await fileSystem.realpath(plainTxtPath2);
 
-      expect(resolved).toBe(await realTempPath(join(dir.path, "plain.txt")));
+      const plainTxtPath3 = join(dir.path, "plain.txt");
+      const realTempPathResult = await realTempPath(plainTxtPath3);
+      expect(resolved).toBe(realTempPathResult);
     });
   });
 
@@ -99,8 +127,10 @@ describe("ZipFileSystem", () => {
   // the hash is how many directories up from the folder holding `__virtual__` the real one is
   describe("through a virtual path", () => {
     it("should read the real file", async () => {
-      await mkdir(join(dir.path, ".yarn", "real"), { recursive: true });
-      await writeFile(join(dir.path, ".yarn", "real", "package.json"), '{"name":"real"}');
+      const realPath = join(dir.path, ".yarn", "real");
+      await mkdir(realPath, { recursive: true });
+      const packageJsonPath = join(dir.path, ".yarn", "real", "package.json");
+      await writeFile(packageJsonPath, '{"name":"real"}');
 
       const virtualPath = join(
         dir.path,
@@ -110,7 +140,8 @@ describe("ZipFileSystem", () => {
         "0",
         "real"
       );
-      const text = await fileSystem.readText(join(virtualPath, "package.json"));
+      const packageJsonPath2 = join(virtualPath, "package.json");
+      const text = await fileSystem.readText(packageJsonPath2);
 
       expect(text).toBe('{"name":"real"}');
     });
@@ -118,11 +149,13 @@ describe("ZipFileSystem", () => {
 });
 
 const writeZip = (path: string, files: Record<string, string>) => {
-  const zip = new ZipFS(npath.toPortablePath(path), { create: true });
+  const portablePath = npath.toPortablePath(path);
+  const zip = new ZipFS(portablePath, { create: true });
 
   for (const [filePath, contents] of Object.entries(files)) {
     const portableFilePath = `/${filePath}` as PortablePath;
-    const directory = portableFilePath.slice(0, portableFilePath.lastIndexOf("/")) as PortablePath;
+    const lastIndexOfResult = portableFilePath.lastIndexOf("/");
+    const directory = portableFilePath.slice(0, lastIndexOfResult) as PortablePath;
 
     zip.mkdirpSync(directory);
     zip.writeFileSync(portableFilePath, contents);

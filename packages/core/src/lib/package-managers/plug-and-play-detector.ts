@@ -11,7 +11,8 @@ export class PlugAndPlayDetector {
   /** The Plug'n'Play file a project has, if it has one. */
   async find(workingDirectory: string): Promise<string | undefined> {
     for (const file of plugAndPlayFiles) {
-      const exists = await this.fileSystem.fileExists(join(workingDirectory, file));
+      const joinedPath = join(workingDirectory, file);
+      const exists = await this.fileSystem.fileExists(joinedPath);
 
       if (exists) {
         return file;

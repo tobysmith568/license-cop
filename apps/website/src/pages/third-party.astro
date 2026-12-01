@@ -3,7 +3,8 @@ import { getProjectLicenses } from "generate-license-file";
 import DocsLayout from "../layouts/DocsLayout.astro";
 import { join } from "path";
 
-const packageJsonPath = join(process.cwd(), "package.json");
+const cwdResult = process.cwd();
+const packageJsonPath = join(cwdResult, "package.json");
 const licenses = await getProjectLicenses(packageJsonPath);
 
 const getPackageUrl = (packageNameAndVersion: string) => {

@@ -39,7 +39,8 @@ describe.each<PackageManager>(["npm-11", "pnpm-10", "bun-1-isolated", "yarn-4-pn
     });
 
     it("should exit 0 when every license is allowed", async () => {
-      await project.writeLicenseFile(new LicenseFileBuilder().allowingLicenses("MIT", "ISC"));
+      const allowingLicensesResult = new LicenseFileBuilder().allowingLicenses("MIT", "ISC");
+      await project.writeLicenseFile(allowingLicensesResult);
 
       const { exitCode } = await project.runCli();
 
@@ -69,7 +70,8 @@ describe("cli", () => {
     const { exitCode, output } = await runCli(["--version"]);
 
     expect(exitCode).toBe(0);
-    expect(output.trim()).toMatch(/^v\d+\.\d+\.\d+/);
+    const trimResult = output.trim();
+    expect(trimResult).toMatch(/^v\d+\.\d+\.\d+/);
   });
 
   it("should print the usage", async () => {
@@ -100,18 +102,22 @@ describe("cli", () => {
     const { exitCode } = await runCli(["init"]);
 
     expect(exitCode).toBe(0);
-    const config = await readFile(join(directory, ".licenses.json"), "utf8");
-    expect(JSON.parse(config)).toHaveProperty("licenses");
+    const licensesJsonPath = join(directory, ".licenses.json");
+    const config = await readFile(licensesJsonPath, "utf8");
+    const parseResult = JSON.parse(config);
+    expect(parseResult).toHaveProperty("licenses");
   });
 
   it("should refuse to initialise again, leaving the config it made alone", async () => {
-    const before = await readFile(join(directory, ".licenses.json"), "utf8");
+    const licensesJsonPath = join(directory, ".licenses.json");
+    const before = await readFile(licensesJsonPath, "utf8");
 
     const { exitCode, output } = await runCli(["init"]);
 
     expect(exitCode).toBe(1);
     expect(output).toContain("already has a config file");
-    const after = await readFile(join(directory, ".licenses.json"), "utf8");
+    const licensesJsonPath2 = join(directory, ".licenses.json");
+    const after = await readFile(licensesJsonPath2, "utf8");
     expect(after).toBe(before);
   });
 });

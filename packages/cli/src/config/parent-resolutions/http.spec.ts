@@ -24,7 +24,8 @@ describe("httpResolution", () => {
   });
 
   it("should request the given url", async () => {
-    fetchMock.mockResolvedValue(okResponse("{}"));
+    const okResponse2 = okResponse("{}");
+    fetchMock.mockResolvedValue(okResponse2);
 
     await httpResolution("https://example.com/config.json", noop);
 
@@ -32,7 +33,8 @@ describe("httpResolution", () => {
   });
 
   it("should return an already-parsed response as-is", async () => {
-    fetchMock.mockResolvedValue(okResponse('{ "licenses": ["MIT"] }'));
+    const licensesMITOkResponse = okResponse('{ "licenses": ["MIT"] }');
+    fetchMock.mockResolvedValue(licensesMITOkResponse);
 
     const result = await httpResolution("https://example.com/config.json", noop);
 
@@ -40,7 +42,8 @@ describe("httpResolution", () => {
   });
 
   it("should parse a string response as JSON5", async () => {
-    fetchMock.mockResolvedValue(okResponse("{ licenses: ['MIT'], // comment\n }"));
+    const licensesMITCommentOkResponse = okResponse("{ licenses: ['MIT'], // comment\n }");
+    fetchMock.mockResolvedValue(licensesMITCommentOkResponse);
 
     const result = await httpResolution("https://example.com/.licenses.json5", noop);
 
@@ -48,7 +51,8 @@ describe("httpResolution", () => {
   });
 
   it("should throw when a string response isn't valid", async () => {
-    fetchMock.mockResolvedValue(okResponse("<html>not a config</html>"));
+    const htmlNotAConfigHtmlOkResponse = okResponse("<html>not a config</html>");
+    fetchMock.mockResolvedValue(htmlNotAConfigHtmlOkResponse);
 
     const act = httpResolution("https://example.com/config", noop);
 
@@ -56,7 +60,8 @@ describe("httpResolution", () => {
   });
 
   it("should report what it's resolving", async () => {
-    fetchMock.mockResolvedValue(okResponse("{}"));
+    const okResponse2 = okResponse("{}");
+    fetchMock.mockResolvedValue(okResponse2);
     const messages: string[] = [];
 
     await httpResolution("https://example.com/config.json", message => messages.push(message));

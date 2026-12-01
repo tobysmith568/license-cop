@@ -25,7 +25,8 @@ describe("githubResolution", () => {
   });
 
   it("should read .licenses.json from the given repo", async () => {
-    fetchMock.mockResolvedValue(okResponse(`{ "licenses": ["MIT"] }`));
+    const licensesMITOkResponse = okResponse(`{ "licenses": ["MIT"] }`);
+    fetchMock.mockResolvedValue(licensesMITOkResponse);
 
     const result = await githubResolution("owner/repo", noop);
 
@@ -42,7 +43,8 @@ describe("githubResolution", () => {
   });
 
   it("should parse the file as JSON5", async () => {
-    fetchMock.mockResolvedValue(okResponse("{ licenses: ['MIT'], // comment\n }"));
+    const licensesMITCommentOkResponse = okResponse("{ licenses: ['MIT'], // comment\n }");
+    fetchMock.mockResolvedValue(licensesMITCommentOkResponse);
 
     const result = await githubResolution("owner/repo", noop);
 
@@ -50,7 +52,8 @@ describe("githubResolution", () => {
   });
 
   it("should report what it's resolving", async () => {
-    fetchMock.mockResolvedValue(okResponse("{}"));
+    const okResponse2 = okResponse("{}");
+    fetchMock.mockResolvedValue(okResponse2);
     const messages: string[] = [];
 
     await githubResolution("owner/repo", message => messages.push(message));
@@ -79,7 +82,8 @@ describe("githubResolution", () => {
   });
 
   it("should throw a ConfigError when the file isn't valid", async () => {
-    fetchMock.mockResolvedValue(okResponse("not a config"));
+    const notAConfigOkResponse = okResponse("not a config");
+    fetchMock.mockResolvedValue(notAConfigOkResponse);
 
     const act = githubResolution("owner/repo", noop);
 

@@ -19,6 +19,7 @@ describe("helpText", () => {
   });
 
   it("should document the init command", () => {
-    expect(helpText()).toContain("init");
+    const helpTextResult = helpText();
+    expect(helpTextResult).toContain("init");
   });
 });
