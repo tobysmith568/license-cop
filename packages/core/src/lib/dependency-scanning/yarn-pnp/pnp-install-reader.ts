@@ -66,7 +66,8 @@ export class PnpApiInstallReader implements PnpInstallReader {
     const pnpPath = join(workingDirectory, plugAndPlayFile);
     const api = this.load(pnpPath, plugAndPlayFile);
 
-    return this.toInstall(api, dirname(pnpPath));
+    const pnpDirectory = dirname(pnpPath);
+    return this.toInstall(api, pnpDirectory);
   }
 
   private load(pnpPath: string, plugAndPlayFile: string): PnpApi {
@@ -139,7 +140,8 @@ const toDependencies = (
       ? { name: dependency[0], reference: dependency[1] }
       : { name, reference: dependency };
 
-    dependencies.set(name, toId(locator));
+    const id = toId(locator);
+    dependencies.set(name, id);
   }
 
   return dependencies;

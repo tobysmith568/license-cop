@@ -8,9 +8,11 @@ export class ShieldPageObject {
   header = () => new HeaderComponent(this.page);
 
   containsTheMainHeading = async () => {
-    await expect(
-      this.page.getByRole("heading", { name: /license-cop shield/i, level: 1 })
-    ).toBeVisible();
+    const licenseCopShieldHeading = this.page.getByRole("heading", {
+      name: /license-cop shield/i,
+      level: 1
+    });
+    await expect(licenseCopShieldHeading).toBeVisible();
   };
 
   containsTheBadge = async () => {
@@ -27,11 +29,13 @@ export class ShieldPageObject {
   };
 
   containsTheHtmlHeader = async () => {
-    await expect(this.page.getByRole("heading", { name: /html/i, level: 2 })).toBeVisible();
+    const htmlHeading = this.page.getByRole("heading", { name: /html/i, level: 2 });
+    await expect(htmlHeading).toBeVisible();
   };
 
   containsTheMarkdownHeader = async () => {
-    await expect(this.page.getByRole("heading", { name: /markdown/i, level: 2 })).toBeVisible();
+    const markdownHeading = this.page.getByRole("heading", { name: /markdown/i, level: 2 });
+    await expect(markdownHeading).toBeVisible();
   };
 
   footer = () => new FooterComponent(this.page);

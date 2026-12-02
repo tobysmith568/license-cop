@@ -8,23 +8,29 @@ export class DocsPageObject {
   header = () => new HeaderComponent(this.page);
 
   containsTheMainHeading = async () => {
-    await expect(
-      this.page.getByRole("heading", { name: /documentation/i, level: 1 })
-    ).toBeVisible();
+    const documentationHeading = this.page.getByRole("heading", {
+      name: /documentation/i,
+      level: 1
+    });
+    await expect(documentationHeading).toBeVisible();
   };
 
   containsTheSetupHeading = async () => {
-    await expect(this.page.getByRole("heading", { name: /setup/i, level: 2 })).toBeVisible();
+    const setupHeading = this.page.getByRole("heading", { name: /setup/i, level: 2 });
+    await expect(setupHeading).toBeVisible();
   };
 
   containsTheConfigFileHeading = async () => {
-    await expect(this.page.getByRole("heading", { name: /config file/i, level: 2 })).toBeVisible();
+    const configFileHeading = this.page.getByRole("heading", { name: /config file/i, level: 2 });
+    await expect(configFileHeading).toBeVisible();
   };
 
   containsTheGitHubCiCdHeading = async () => {
-    await expect(
-      this.page.getByRole("heading", { name: /ci\/cd example \(github actions\)/i, level: 2 })
-    ).toBeVisible();
+    const ciCdExampleGithubActionsHeading = this.page.getByRole("heading", {
+      name: /ci\/cd example \(github actions\)/i,
+      level: 2
+    });
+    await expect(ciCdExampleGithubActionsHeading).toBeVisible();
   };
 
   footer = () => new FooterComponent(this.page);

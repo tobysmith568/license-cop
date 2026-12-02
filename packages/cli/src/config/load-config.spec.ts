@@ -53,8 +53,10 @@ describe("loadConfig", () => {
 
       const result = await loadConfig(dir.path, noop);
 
-      expect(result.licenses.sort()).toEqual(["ISC", "MIT"]);
-      expect(result.packages.sort()).toEqual(["a", "b"]);
+      const sortedLicenses = result.licenses.sort();
+      expect(sortedLicenses).toEqual(["ISC", "MIT"]);
+      const sortedPackages = result.packages.sort();
+      expect(sortedPackages).toEqual(["a", "b"]);
     });
 
     it("should resolve an unprefixed name that is an installed module", async () => {
@@ -65,7 +67,8 @@ describe("loadConfig", () => {
 
       const result = await loadConfig(dir.path, noop);
 
-      expect(result.licenses.sort()).toEqual(["ISC", "MIT"]);
+      const sortedLicenses = result.licenses.sort();
+      expect(sortedLicenses).toEqual(["ISC", "MIT"]);
     });
 
     it("should inherit values from the parent that the child doesn't set", async () => {
@@ -103,7 +106,8 @@ describe("loadConfig", () => {
 
       const result = await loadConfig(dir.path, noop);
 
-      expect(result.licenses.sort()).toEqual(["Apache-2.0", "ISC", "MIT"]);
+      const sortedLicenses = result.licenses.sort();
+      expect(sortedLicenses).toEqual(["Apache-2.0", "ISC", "MIT"]);
       expect(result.extends).toBeUndefined();
     });
 

@@ -1,16 +1,19 @@
 import { z } from "zod";
+import { dependencyMapSchema } from "./dependency-map-schema";
+
+const workspacePathSchema = z.string();
 
 const bunLockWorkspaceSchema = z.object({
   name: z.string().optional(),
-  dependencies: z.record(z.string(), z.string()).optional(),
-  devDependencies: z.record(z.string(), z.string()).optional(),
-  optionalDependencies: z.record(z.string(), z.string()).optional()
+  dependencies: dependencyMapSchema.optional(),
+  devDependencies: dependencyMapSchema.optional(),
+  optionalDependencies: dependencyMapSchema.optional()
 });
 
 // Keyed by each workspace member's path relative to the lockfile, `""` for the root project itself
 // (present even for a single, non-workspace project).
 export const bunLockSchema = z.object({
-  workspaces: z.record(z.string(), bunLockWorkspaceSchema)
+  workspaces: z.record(workspacePathSchema, bunLockWorkspaceSchema)
 });
 
 export type BunLockWorkspace = z.infer<typeof bunLockWorkspaceSchema>;
@@ -32,7 +35,8 @@ export class BunLock {
       }
     );
 
-    this.pathsByName = new Map(named.map(([path, workspace]) => [workspace.name, path]));
+    const entries = named.map(([path, workspace]): [string, string] => [workspace.name, path]);
+    this.pathsByName = new Map(entries);
   }
 
   /** Every workspace, as its path relative to the lockfile and its declared dependencies. */

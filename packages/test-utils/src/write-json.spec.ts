@@ -20,6 +20,8 @@ describe("writeJson", () => {
 
     await writeJson(path, { value: [1, 2] });
 
-    expect(JSON.parse(await readFile(path, "utf8"))).toEqual({ value: [1, 2] });
+    const file = await readFile(path, "utf8");
+    const parsedFile = JSON.parse(file);
+    expect(parsedFile).toEqual({ value: [1, 2] });
   });
 });

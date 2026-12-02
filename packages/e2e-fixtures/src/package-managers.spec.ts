@@ -5,7 +5,8 @@ import { fixtureAdapters } from "./fixture-adapters";
 import { packageManagers } from "./package-managers";
 import { runProcess } from "./run-process";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const filePath = fileURLToPath(import.meta.url);
+const currentDirectory = dirname(filePath);
 
 // Each alias is named after the major version it's pinned to (see .renovaterc.json), so a Renovate
 // config that stops pinning one, or a manual bump past its major, would go unnoticed until an e2e
@@ -18,7 +19,7 @@ describe.each([...packageManagers])("%s", packageManager => {
     const { command, args } = fixtureAdapters[packageManager].invocation;
 
     const { exitCode, output } = await runProcess(command, [...args, "--version"], {
-      cwd: __dirname
+      cwd: currentDirectory
     });
 
     expect(exitCode).toBe(0);

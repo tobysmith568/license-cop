@@ -69,7 +69,8 @@ const yarnModernAdapter = (alias: string, linker: YarnLinker): FixtureAdapter =>
     installEnv: { YARN_ENABLE_IMMUTABLE_INSTALLS: "false" },
     memberSpecifier: "workspace:*",
     writeConfig: async projectPath => {
-      await writeFile(join(projectPath, ".yarnrc.yml"), `nodeLinker: ${linker}\n`);
+      const yarnrcYmlPath = join(projectPath, ".yarnrc.yml");
+      await writeFile(yarnrcYmlPath, `nodeLinker: ${linker}\n`);
     }
   };
 };
@@ -86,7 +87,8 @@ const bunAdapter = (bunLinker: "hoisted" | "isolated"): FixtureAdapter => {
     memberSpecifier: "workspace:*",
     workspaceGlobsIn: "package.json",
     writeConfig: async projectPath => {
-      await writeFile(join(projectPath, "bunfig.toml"), `[install]\nlinker = "${bunLinker}"\n`);
+      const bunfigTomlPath = join(projectPath, "bunfig.toml");
+      await writeFile(bunfigTomlPath, `[install]\nlinker = "${bunLinker}"\n`);
     }
   };
 };

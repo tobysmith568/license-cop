@@ -15,7 +15,8 @@ describe("InMemoryFileSystem", () => {
     it("should be true for an existing directory", async () => {
       dir.mkdir("directory");
 
-      const result = await dir.fileSystem.directoryExists(join(dir.path, "directory"));
+      const directoryPath = join(dir.path, "directory");
+      const result = await dir.fileSystem.directoryExists(directoryPath);
 
       expect(result).toBe(true);
     });
@@ -23,13 +24,15 @@ describe("InMemoryFileSystem", () => {
     it("should be true for a directory that only exists because something is in it", async () => {
       dir.write({ "directory/file.txt": "hello" });
 
-      const result = await dir.fileSystem.directoryExists(join(dir.path, "directory"));
+      const directoryPath = join(dir.path, "directory");
+      const result = await dir.fileSystem.directoryExists(directoryPath);
 
       expect(result).toBe(true);
     });
 
     it("should be false for a missing directory", async () => {
-      const result = await dir.fileSystem.directoryExists(join(dir.path, "missing"));
+      const missingPath = join(dir.path, "missing");
+      const result = await dir.fileSystem.directoryExists(missingPath);
 
       expect(result).toBe(false);
     });
@@ -37,7 +40,8 @@ describe("InMemoryFileSystem", () => {
     it("should be false for a file", async () => {
       dir.write({ "file.txt": "hello" });
 
-      const result = await dir.fileSystem.directoryExists(join(dir.path, "file.txt"));
+      const fileTxtPath = join(dir.path, "file.txt");
+      const result = await dir.fileSystem.directoryExists(fileTxtPath);
 
       expect(result).toBe(false);
     });
@@ -47,13 +51,15 @@ describe("InMemoryFileSystem", () => {
     it("should be true for an existing file", async () => {
       dir.write({ "file.txt": "hello" });
 
-      const result = await dir.fileSystem.fileExists(join(dir.path, "file.txt"));
+      const fileTxtPath = join(dir.path, "file.txt");
+      const result = await dir.fileSystem.fileExists(fileTxtPath);
 
       expect(result).toBe(true);
     });
 
     it("should be false for a missing file", async () => {
-      const result = await dir.fileSystem.fileExists(join(dir.path, "missing.txt"));
+      const missingTxtPath = join(dir.path, "missing.txt");
+      const result = await dir.fileSystem.fileExists(missingTxtPath);
 
       expect(result).toBe(false);
     });
@@ -61,7 +67,8 @@ describe("InMemoryFileSystem", () => {
     it("should be false for a directory", async () => {
       dir.mkdir("directory");
 
-      const result = await dir.fileSystem.fileExists(join(dir.path, "directory"));
+      const directoryPath = join(dir.path, "directory");
+      const result = await dir.fileSystem.fileExists(directoryPath);
 
       expect(result).toBe(false);
     });
@@ -71,7 +78,8 @@ describe("InMemoryFileSystem", () => {
     it("should read a file as text", async () => {
       dir.write({ "file.txt": "hello" });
 
-      const result = await dir.fileSystem.readText(join(dir.path, "file.txt"));
+      const fileTxtPath = join(dir.path, "file.txt");
+      const result = await dir.fileSystem.readText(fileTxtPath);
 
       expect(result).toBe("hello");
     });
@@ -79,13 +87,15 @@ describe("InMemoryFileSystem", () => {
     it("should serialize an object as JSON", async () => {
       dir.write({ "file.json": { a: 1 } });
 
-      const result = await dir.fileSystem.readText(join(dir.path, "file.json"));
+      const fileJsonPath = join(dir.path, "file.json");
+      const result = await dir.fileSystem.readText(fileJsonPath);
 
       expect(result).toBe('{"a":1}');
     });
 
     it("should reject for a missing file", async () => {
-      const act = dir.fileSystem.readText(join(dir.path, "missing.txt"));
+      const missingTxtPath = join(dir.path, "missing.txt");
+      const act = dir.fileSystem.readText(missingTxtPath);
 
       await expect(act).rejects.toThrow("ENOENT");
     });
@@ -93,7 +103,8 @@ describe("InMemoryFileSystem", () => {
     it("should reject for a directory", async () => {
       dir.mkdir("directory");
 
-      const act = dir.fileSystem.readText(join(dir.path, "directory"));
+      const directoryPath = join(dir.path, "directory");
+      const act = dir.fileSystem.readText(directoryPath);
 
       await expect(act).rejects.toThrow("ENOENT");
     });
@@ -104,8 +115,10 @@ describe("InMemoryFileSystem", () => {
       dir.write({ "target/file.txt": "hello" });
       dir.symlink("link", "target");
 
-      const isDirectory = await dir.fileSystem.directoryExists(join(dir.path, "link"));
-      const isFile = await dir.fileSystem.fileExists(join(dir.path, "link", "file.txt"));
+      const linkPath = join(dir.path, "link");
+      const isDirectory = await dir.fileSystem.directoryExists(linkPath);
+      const fileTxtPath = join(dir.path, "link", "file.txt");
+      const isFile = await dir.fileSystem.fileExists(fileTxtPath);
 
       expect(isDirectory).toBe(true);
       expect(isFile).toBe(true);
@@ -115,7 +128,8 @@ describe("InMemoryFileSystem", () => {
       dir.write({ "target/file.txt": "hello" });
       dir.symlink("link", "target");
 
-      const result = await dir.fileSystem.readText(join(dir.path, "link", "file.txt"));
+      const fileTxtPath = join(dir.path, "link", "file.txt");
+      const result = await dir.fileSystem.readText(fileTxtPath);
 
       expect(result).toBe("hello");
     });
@@ -123,8 +137,9 @@ describe("InMemoryFileSystem", () => {
     it("should be neither a file nor a directory when dangling", async () => {
       dir.symlink("link", "missing");
 
-      const isDirectory = await dir.fileSystem.directoryExists(join(dir.path, "link"));
-      const isFile = await dir.fileSystem.fileExists(join(dir.path, "link"));
+      const linkPath = join(dir.path, "link");
+      const isDirectory = await dir.fileSystem.directoryExists(linkPath);
+      const isFile = await dir.fileSystem.fileExists(linkPath);
 
       expect(isDirectory).toBe(false);
       expect(isFile).toBe(false);
@@ -134,18 +149,22 @@ describe("InMemoryFileSystem", () => {
       dir.mkdir("target");
       dir.symlink("link", "target");
 
-      const result = await dir.fileSystem.realpath(join(dir.path, "link"));
+      const linkPath = join(dir.path, "link");
+      const result = await dir.fileSystem.realpath(linkPath);
 
-      expect(result).toBe(join(dir.path, "target"));
+      const targetPath = join(dir.path, "target");
+      expect(result).toBe(targetPath);
     });
 
     it("should resolve a link in the middle of a path in realpath", async () => {
       dir.write({ "target/inner/file.txt": "hello" });
       dir.symlink("link", "target");
 
-      const result = await dir.fileSystem.realpath(join(dir.path, "link", "inner", "file.txt"));
+      const linkedFilePath = join(dir.path, "link", "inner", "file.txt");
+      const result = await dir.fileSystem.realpath(linkedFilePath);
 
-      expect(result).toBe(join(dir.path, "target", "inner", "file.txt"));
+      const targetFilePath = join(dir.path, "target", "inner", "file.txt");
+      expect(result).toBe(targetFilePath);
     });
 
     it("should resolve a chain of links", async () => {
@@ -153,16 +172,19 @@ describe("InMemoryFileSystem", () => {
       dir.symlink("first", "target");
       dir.symlink("second", "first");
 
-      const result = await dir.fileSystem.realpath(join(dir.path, "second"));
+      const secondPath = join(dir.path, "second");
+      const result = await dir.fileSystem.realpath(secondPath);
 
-      expect(result).toBe(join(dir.path, "target"));
+      const targetPath = join(dir.path, "target");
+      expect(result).toBe(targetPath);
     });
 
     it("should reject in realpath for a loop of links", async () => {
       dir.symlink("a", "b");
       dir.symlink("b", "a");
 
-      const act = dir.fileSystem.realpath(join(dir.path, "a"));
+      const aPath = join(dir.path, "a");
+      const act = dir.fileSystem.realpath(aPath);
 
       await expect(act).rejects.toThrow("ENOENT");
     });
@@ -170,7 +192,8 @@ describe("InMemoryFileSystem", () => {
     it("should reject in realpath for a dangling link", async () => {
       dir.symlink("link", "missing");
 
-      const act = dir.fileSystem.realpath(join(dir.path, "link"));
+      const linkPath = join(dir.path, "link");
+      const act = dir.fileSystem.realpath(linkPath);
 
       await expect(act).rejects.toThrow("ENOENT");
     });

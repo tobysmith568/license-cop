@@ -9,7 +9,8 @@ describe("resolveDevDependencyOptions", () => {
 
   describe("without the flag", () => {
     it.each([[off], [include], [only], [both]])("should use the config as it is: %p", config => {
-      expect(resolveDevDependencyOptions(undefined, config)).toEqual(config);
+      const devDependencyOptions = resolveDevDependencyOptions(undefined, config);
+      expect(devDependencyOptions).toEqual(config);
     });
   });
 
@@ -17,14 +18,16 @@ describe("resolveDevDependencyOptions", () => {
     it.each([[off], [include], [only], [both]])(
       "should include dev dependencies whatever the config says: %p",
       config => {
-        expect(resolveDevDependencyOptions("include", config)).toEqual(include);
+        const devDependencyOptions = resolveDevDependencyOptions("include", config);
+        expect(devDependencyOptions).toEqual(include);
       }
     );
 
     it.each([[off], [include], [only], [both]])(
       "should only use dev dependencies whatever the config says: %p",
       config => {
-        expect(resolveDevDependencyOptions("only", config)).toEqual(only);
+        const devDependencyOptions = resolveDevDependencyOptions("only", config);
+        expect(devDependencyOptions).toEqual(only);
       }
     );
   });

@@ -18,15 +18,16 @@ describe("directoryExists", () => {
   });
 
   it("should be true for an existing directory", async () => {
-    await mkdir(join(dir.path, "directory"));
-
-    const result = await fileSystem.directoryExists(join(dir.path, "directory"));
+    const directoryPath = join(dir.path, "directory");
+    await mkdir(directoryPath);
+    const result = await fileSystem.directoryExists(directoryPath);
 
     expect(result).toBe(true);
   });
 
   it("should be false for a missing directory", async () => {
-    const result = await fileSystem.directoryExists(join(dir.path, "missing"));
+    const missingPath = join(dir.path, "missing");
+    const result = await fileSystem.directoryExists(missingPath);
 
     expect(result).toBe(false);
   });
@@ -34,7 +35,8 @@ describe("directoryExists", () => {
   it("should be false for a file", async () => {
     await dir.write({ "file.txt": "hello" });
 
-    const result = await fileSystem.directoryExists(join(dir.path, "file.txt"));
+    const fileTxtPath = join(dir.path, "file.txt");
+    const result = await fileSystem.directoryExists(fileTxtPath);
 
     expect(result).toBe(false);
   });
@@ -54,21 +56,23 @@ describe("fileExists", () => {
   it("should be true for an existing file", async () => {
     await dir.write({ "file.txt": "hello" });
 
-    const result = await fileSystem.fileExists(join(dir.path, "file.txt"));
+    const fileTxtPath = join(dir.path, "file.txt");
+    const result = await fileSystem.fileExists(fileTxtPath);
 
     expect(result).toBe(true);
   });
 
   it("should be false for a missing file", async () => {
-    const result = await fileSystem.fileExists(join(dir.path, "missing.txt"));
+    const missingTxtPath = join(dir.path, "missing.txt");
+    const result = await fileSystem.fileExists(missingTxtPath);
 
     expect(result).toBe(false);
   });
 
   it("should be false for a directory", async () => {
-    await mkdir(join(dir.path, "directory"));
-
-    const result = await fileSystem.fileExists(join(dir.path, "directory"));
+    const directoryPath = join(dir.path, "directory");
+    await mkdir(directoryPath);
+    const result = await fileSystem.fileExists(directoryPath);
 
     expect(result).toBe(false);
   });
@@ -88,7 +92,8 @@ describe("readText", () => {
   it("should read a file as text", async () => {
     await dir.write({ "file.txt": "hello" });
 
-    const result = await fileSystem.readText(join(dir.path, "file.txt"));
+    const fileTxtPath = join(dir.path, "file.txt");
+    const result = await fileSystem.readText(fileTxtPath);
 
     expect(result).toBe("hello");
   });
@@ -106,11 +111,12 @@ describe("realpath", () => {
   });
 
   it("should resolve a symlink to its target", async () => {
-    await mkdir(join(dir.path, "target"));
-    await symlink(join(dir.path, "target"), join(dir.path, "link"));
-
-    const result = await fileSystem.realpath(join(dir.path, "link"));
-
-    expect(result).toBe(await fileSystem.realpath(join(dir.path, "target")));
+    const targetPath = join(dir.path, "target");
+    await mkdir(targetPath);
+    const linkPath = join(dir.path, "link");
+    await symlink(targetPath, linkPath);
+    const result = await fileSystem.realpath(linkPath);
+    const realPath = await fileSystem.realpath(targetPath);
+    expect(result).toBe(realPath);
   });
 });

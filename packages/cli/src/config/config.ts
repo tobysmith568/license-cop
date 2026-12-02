@@ -1,10 +1,12 @@
 import { z } from "zod";
 import { ConfigError } from "./config-error";
 
+const stringSchema = z.string();
+const stringListSchema = z.array(stringSchema).optional();
 const rawConfigParser = z.object({
   extends: z.string().optional(),
-  licenses: z.array(z.string()).optional(),
-  packages: z.array(z.string()).optional(),
+  licenses: stringListSchema,
+  packages: stringListSchema,
   includeDevDependencies: z.boolean().optional(),
   devDependenciesOnly: z.boolean().optional(),
   directory: z.string().optional()

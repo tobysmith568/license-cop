@@ -50,22 +50,28 @@ export const createProject = async (options: ProjectOptions): Promise<Project> =
   const rootPackageJson = usesWorkspacesField
     ? { ...builtPackageJson, workspaces: [`${membersDirectory}/*`] }
     : builtPackageJson;
-  await writeJson(join(path, "package.json"), rootPackageJson);
+  const packageJsonPath = join(path, "package.json");
+  await writeJson(packageJsonPath, rootPackageJson);
 
   if (isWorkspace && adapter.workspaceGlobsIn === "pnpm-workspace.yaml") {
-    await writeFile(join(path, "pnpm-workspace.yaml"), `packages:\n  - "${membersDirectory}/*"\n`);
+    const pnpmWorkspaceYamlPath = join(path, "pnpm-workspace.yaml");
+    await writeFile(pnpmWorkspaceYamlPath, `packages:\n  - "${membersDirectory}/*"\n`);
   }
 
   for (const [name, memberPackageJson] of Object.entries(members ?? {})) {
     const builtMember = await memberPackageJson.build(packageManager);
-    await writeJson(join(path, membersDirectory, name, "package.json"), {
+    const packageJsonPath = join(path, membersDirectory, name, "package.json");
+    await writeJson(packageJsonPath, {
       ...builtMember,
       name: `member-${name}`
     });
   }
 
-  const writeLicenseFile = (builder: LicenseFileBuilder) =>
-    writeJson(join(path, ".licenses.json"), builder.build());
+  const writeLicenseFile = (builder: LicenseFileBuilder) => {
+    const licensesJsonPath = join(path, ".licenses.json");
+    const built = builder.build();
+    return writeJson(licensesJsonPath, built);
+  };
 
   if (licenseFile) {
     await writeLicenseFile(licenseFile);

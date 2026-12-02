@@ -23,7 +23,8 @@ describe("YarnPnpEngine", () => {
     manifest: object,
     dependencies: Record<string, string>
   ) => {
-    dir.fileSystem.addFile(join(directory, "package.json"), { name: "workspace", ...manifest });
+    const packageJsonPath = join(directory, "package.json");
+    dir.fileSystem.addFile(packageJsonPath, { name: "workspace", ...manifest });
     packages.push({
       id: `workspace-${packages.length}@workspace:${directory}`,
       directory,
@@ -48,7 +49,8 @@ describe("YarnPnpEngine", () => {
       name
     );
 
-    dir.fileSystem.addFile(join(directory, "package.json"), { name, version, license });
+    const packageJsonPath = join(directory, "package.json");
+    dir.fileSystem.addFile(packageJsonPath, { name, version, license });
     packages.push({ id, directory, dependencies });
 
     return id;
@@ -80,7 +82,8 @@ describe("YarnPnpEngine", () => {
 
     const result = await scan();
 
-    expect(names(result.allowedLicenses)).toEqual(["child@1.0.0", "parent@1.0.0"]);
+    const allowedNames = names(result.allowedLicenses);
+    expect(allowedNames).toEqual(["child@1.0.0", "parent@1.0.0"]);
   });
 
   it("should report the license each package declares, from inside its zip", async () => {
@@ -89,7 +92,8 @@ describe("YarnPnpEngine", () => {
 
     const result = await scan();
 
-    expect(names(result.forbiddenLicenses)).toEqual(["isc-package@1.0.0"]);
+    const forbiddenNames = names(result.forbiddenLicenses);
+    expect(forbiddenNames).toEqual(["isc-package@1.0.0"]);
   });
 
   describe("workspaces", () => {
@@ -97,27 +101,33 @@ describe("YarnPnpEngine", () => {
       const a = install("a");
       const b = install("b");
       writeWorkspace(dir.path, {}, {});
-      writeWorkspace(join(dir.path, "packages", "one"), { dependencies: { a: "1.0.0" } }, { a });
-      writeWorkspace(join(dir.path, "packages", "two"), { dependencies: { b: "1.0.0" } }, { b });
+      const onePath = join(dir.path, "packages", "one");
+      writeWorkspace(onePath, { dependencies: { a: "1.0.0" } }, { a });
+      const twoPath = join(dir.path, "packages", "two");
+      writeWorkspace(twoPath, { dependencies: { b: "1.0.0" } }, { b });
 
       const result = await scan();
 
-      expect(names(result.allowedLicenses)).toEqual(["a@1.0.0", "b@1.0.0"]);
+      const allowedNames = names(result.allowedLicenses);
+      expect(allowedNames).toEqual(["a@1.0.0", "b@1.0.0"]);
     });
 
     it("should not report a workspace that another depends on, as it's the project's own code", async () => {
       const a = install("a");
-      writeWorkspace(join(dir.path, "packages", "one"), { dependencies: { a: "1.0.0" } }, { a });
+      const onePath = join(dir.path, "packages", "one");
+      writeWorkspace(onePath, { dependencies: { a: "1.0.0" } }, { a });
       const one = packages[0]!.id;
+      const twoPath = join(dir.path, "packages", "two");
       writeWorkspace(
-        join(dir.path, "packages", "two"),
+        twoPath,
         { dependencies: { "workspace-one": "workspace:*" } },
         { "workspace-one": one }
       );
 
       const result = await scan();
 
-      expect(names(result.allowedLicenses)).toEqual(["a@1.0.0"]);
+      const allowedNames = names(result.allowedLicenses);
+      expect(allowedNames).toEqual(["a@1.0.0"]);
       expect(result.noLicenses.size).toBe(0);
     });
   });
@@ -133,7 +143,8 @@ describe("YarnPnpEngine", () => {
 
       const result = await scan();
 
-      expect(names(result.allowedLicenses)).toEqual(["present@1.0.0"]);
+      const allowedNames = names(result.allowedLicenses);
+      expect(allowedNames).toEqual(["present@1.0.0"]);
     });
 
     it("should skip a dependency whose package the install doesn't list", async () => {
@@ -146,7 +157,8 @@ describe("YarnPnpEngine", () => {
 
       const result = await scan();
 
-      expect(names(result.allowedLicenses)).toEqual(["present@1.0.0"]);
+      const allowedNames = names(result.allowedLicenses);
+      expect(allowedNames).toEqual(["present@1.0.0"]);
     });
 
     it("should include a link: or portal: package, which isn't a workspace", async () => {
@@ -155,7 +167,8 @@ describe("YarnPnpEngine", () => {
 
       const result = await scan();
 
-      expect(names(result.allowedLicenses)).toEqual(["linked@1.0.0"]);
+      const allowedNames = names(result.allowedLicenses);
+      expect(allowedNames).toEqual(["linked@1.0.0"]);
     });
   });
 
@@ -172,7 +185,8 @@ describe("YarnPnpEngine", () => {
 
       const result = await scan();
 
-      expect(names(result.allowedLicenses)).toEqual(["left@1.0.0", "right@1.0.0", "shared@1.0.0"]);
+      const allowedNames = names(result.allowedLicenses);
+      expect(allowedNames).toEqual(["left@1.0.0", "right@1.0.0", "shared@1.0.0"]);
     });
 
     it("should report one package that was installed under two ids once", async () => {
@@ -191,7 +205,8 @@ describe("YarnPnpEngine", () => {
 
       const result = await scan();
 
-      expect(names(result.allowedLicenses)).toEqual(["left@1.0.0", "right@1.0.0", "tarball@1.0.0"]);
+      const allowedNames = names(result.allowedLicenses);
+      expect(allowedNames).toEqual(["left@1.0.0", "right@1.0.0", "tarball@1.0.0"]);
     });
 
     it("should not loop forever on a dependency cycle", async () => {
@@ -201,7 +216,8 @@ describe("YarnPnpEngine", () => {
 
       const result = await scan();
 
-      expect(names(result.allowedLicenses)).toEqual(["a@1.0.0", "b@1.0.0"]);
+      const allowedNames = names(result.allowedLicenses);
+      expect(allowedNames).toEqual(["a@1.0.0", "b@1.0.0"]);
     });
   });
 
@@ -217,7 +233,8 @@ describe("YarnPnpEngine", () => {
 
       const result = await scan();
 
-      expect(names(result.forbiddenLicenses)).toEqual(["real@1.0.0"]);
+      const forbiddenNames = names(result.forbiddenLicenses);
+      expect(forbiddenNames).toEqual(["real@1.0.0"]);
     });
 
     it("should be matched by the allowed packages list under the alias, as in node_modules", async () => {
@@ -225,7 +242,8 @@ describe("YarnPnpEngine", () => {
 
       const result = await scan({ allowedPackages: ["aliased"] });
 
-      expect(names(result.allowedPackages)).toEqual(["real@1.0.0"]);
+      const allowedPackageNames = names(result.allowedPackages);
+      expect(allowedPackageNames).toEqual(["real@1.0.0"]);
       expect(result.forbiddenLicenses.size).toBe(0);
     });
 
@@ -234,7 +252,8 @@ describe("YarnPnpEngine", () => {
 
       const result = await scan({ allowedPackages: ["real"] });
 
-      expect(names(result.forbiddenLicenses)).toEqual(["real@1.0.0"]);
+      const forbiddenNames = names(result.forbiddenLicenses);
+      expect(forbiddenNames).toEqual(["real@1.0.0"]);
     });
   });
 });

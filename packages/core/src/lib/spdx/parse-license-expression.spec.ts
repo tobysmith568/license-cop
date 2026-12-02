@@ -3,15 +3,18 @@ import { parseLicenseExpression } from "./parse-license-expression";
 
 describe("parseLicenseExpression", () => {
   it("should return unlicensed for UNLICENSED", () => {
-    expect(parseLicenseExpression("UNLICENSED")).toEqual({ type: "unlicensed" });
+    const licenseExpression = parseLicenseExpression("UNLICENSED");
+    expect(licenseExpression).toEqual({ type: "unlicensed" });
   });
 
   it("should parse a single identifier", () => {
-    expect(parseLicenseExpression("MIT")).toEqual({ type: "identifier", value: "MIT" });
+    const licenseExpression = parseLicenseExpression("MIT");
+    expect(licenseExpression).toEqual({ type: "identifier", value: "MIT" });
   });
 
   it("should parse a compound expression", () => {
-    expect(parseLicenseExpression("(MIT OR ISC)")).toEqual({
+    const licenseExpression = parseLicenseExpression("(MIT OR ISC)");
+    expect(licenseExpression).toEqual({
       type: "OR",
       expressions: [
         { type: "identifier", value: "MIT" },
@@ -21,7 +24,8 @@ describe("parseLicenseExpression", () => {
   });
 
   it("should parse a WITH expression", () => {
-    expect(parseLicenseExpression("GPL-2.0 WITH Classpath-exception-2.0")).toEqual({
+    const licenseExpression = parseLicenseExpression("GPL-2.0 WITH Classpath-exception-2.0");
+    expect(licenseExpression).toEqual({
       type: "WITH",
       expressions: ["GPL-2.0", "Classpath-exception-2.0"]
     });

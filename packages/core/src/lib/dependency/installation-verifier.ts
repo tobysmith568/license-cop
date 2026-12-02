@@ -70,7 +70,8 @@ export class InstallationVerifier {
       return plugAndPlayFile !== undefined;
     }
 
-    return await this.fileSystem.directoryExists(join(workingDirectory, "node_modules"));
+    const nodeModulesPath = join(workingDirectory, "node_modules");
+    return await this.fileSystem.directoryExists(nodeModulesPath);
   }
 }
 

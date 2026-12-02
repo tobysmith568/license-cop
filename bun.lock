@@ -6,7 +6,7 @@
       "name": "license-cop-monorepo",
       "devDependencies": {
         "@playwright/test": "^1.63.0",
-        "@tobysmith568/eslint-config": "^3.2.0",
+        "@tobysmith568/eslint-config": "^4.0.0",
         "@tobysmith568/prettier-config": "^2.2.1",
         "@types/bun": "^1.4.0",
         "@types/node": "^26.6.2",
@@ -803,7 +803,7 @@
 
     "@sindresorhus/merge-streams": ["@sindresorhus/merge-streams@4.0.0", "", {}, "sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ=="],
 
-    "@tobysmith568/eslint-config": ["@tobysmith568/eslint-config@3.2.0", "", { "dependencies": { "@eslint/js": "^10.0.1", "@vitest/eslint-plugin": "1.6.28", "eslint-config-next": "^16.4.3", "eslint-config-prettier": "^10.1.8", "eslint-plugin-astro": "^3.2.1", "eslint-plugin-cypress": "^7.0.2", "eslint-plugin-jest": "^29.17.0", "eslint-plugin-jsx-a11y": "^6.10.2", "eslint-plugin-playwright": "^2.12.1", "eslint-plugin-react": "^7.37.5", "eslint-plugin-react-hooks": "^7.1.1", "eslint-plugin-testing-library": "^7.16.2", "globals": "^17.14.0", "typescript-eslint": "^8.72.1" }, "peerDependencies": { "eslint": "^9.22.0 || ^10.0.0" } }, "sha512-ceF8UPVDw3YEe+Hx08Zk3JdW7krXmVzmVt68USuXBseb3YgcKKdTXO7/fpTkS/xbwlyduSTJ5tsNlzfcoDT2gg=="],
+    "@tobysmith568/eslint-config": ["@tobysmith568/eslint-config@4.0.0", "", { "dependencies": { "@eslint/js": "^10.0.1", "@vitest/eslint-plugin": "1.6.28", "eslint-config-next": "^16.4.3", "eslint-config-prettier": "^10.1.8", "eslint-plugin-astro": "^3.2.1", "eslint-plugin-cypress": "^7.0.2", "eslint-plugin-jest": "^29.17.0", "eslint-plugin-jsx-a11y": "^6.10.2", "eslint-plugin-playwright": "^2.12.1", "eslint-plugin-react": "^7.37.5", "eslint-plugin-react-hooks": "^7.1.1", "eslint-plugin-testing-library": "^7.16.2", "globals": "^17.14.0", "typescript-eslint": "^8.72.1" }, "peerDependencies": { "eslint": "^9.22.0 || ^10.0.0" } }, "sha512-XOwYXrrUHUiu6uENq/gIdCHq2t0sZbkqCqztwZNOY/Oh7+a4w1op17bwPXNQwguTfry3nY4SJzEtUjhVHnVy0A=="],
 
     "@tobysmith568/prettier-config": ["@tobysmith568/prettier-config@2.2.1", "", { "dependencies": { "prettier-plugin-astro": "^0.14.0", "prettier-plugin-ignored": "^1.0.0", "prettier-plugin-organize-imports": "^4.0.0" }, "peerDependencies": { "prettier": "^3.0.0", "typescript": "^5.0.0" } }, "sha512-5TlfkhhcXcUiwDdcDkThh8RDixNrJkj/BBs28nlepCataqke44vao8Dg7o06jZjckaOs0d6LEvLVPVGHhpaeLg=="],
 

@@ -2,21 +2,23 @@ import { readdir } from "fs/promises";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const filePath = fileURLToPath(import.meta.url);
+const currentDirectory = dirname(filePath);
 
-export const workspaceRoot = join(__dirname, "../../..");
+export const workspaceRoot = join(currentDirectory, "../../..");
 
 // Every package manager is a pinned devDependency of this package, aliased by its package manager
 // key, rather than a global install, so the versions under test are the same on every machine. `bun install` puts them in
 // this package's own node_modules, and (bun itself aside, see `getBunEntryPoint`) each is run
 // straight with `node`.
 export const getNodeEntryPoint = (alias: string, entryPoint: string): string =>
-  join(__dirname, "../node_modules", alias, entryPoint);
+  join(currentDirectory, "../node_modules", alias, entryPoint);
 
 // bun ships a native binary (bin/bun.exe, regardless of OS) rather than a Node script, so it's run
 // directly instead of through `node`. Both bun-1-hoisted and bun-1-isolated share this one pinned
 // binary; only their bunfig.toml-forced linker differs (see createProject).
-export const getBunEntryPoint = (): string => join(__dirname, "../node_modules/bun-1/bin/bun.exe");
+export const getBunEntryPoint = (): string =>
+  join(currentDirectory, "../node_modules/bun-1/bin/bun.exe");
 
 export const fixturePackages = {
   isc: { name: "@license-cop/isc-test-package", directory: "isc-package" },

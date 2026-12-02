@@ -80,7 +80,9 @@ describe("BunIsolatedEngine", () => {
     link(dir.path, "is-odd", isOdd);
     // is-odd's own node_modules (siblings of its own folder inside the same store dir) is where its
     // dependency on is-number is satisfied from, distinctly from root's.
-    link(dirname(dirname(isOdd)), "is-number", isNumber6);
+    const isOddDirectory = dirname(isOdd);
+    const ancestorDirectory = dirname(isOddDirectory);
+    link(ancestorDirectory, "is-number", isNumber6);
 
     const result = await scan();
 
@@ -103,7 +105,8 @@ describe("BunIsolatedEngine", () => {
 
     const result = await scan();
 
-    expect([...result.allowedLicenses].map(pkg => pkg.name)).toEqual(["prod"]);
+    const allowedNames = [...result.allowedLicenses].map(pkg => pkg.name);
+    expect(allowedNames).toEqual(["prod"]);
   });
 
   it("should scan a linked workspace member's dependencies instead of the member itself", async () => {
@@ -122,7 +125,8 @@ describe("BunIsolatedEngine", () => {
     });
 
     const mitDir = store("mit@1.0.0", "mit", "1.0.0");
-    link(join(dir.path, "packages/a"), "mit", mitDir);
+    const packagesAPath = join(dir.path, "packages/a");
+    link(packagesAPath, "mit", mitDir);
 
     const result = await scan();
 

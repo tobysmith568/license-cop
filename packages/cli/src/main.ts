@@ -34,9 +34,11 @@ const execute = async (invocation: CliInvocation, io: Io): Promise<number> => {
       io.stdout(text);
       return 0;
     }
-    case "help":
-      io.stdout(helpText());
+    case "help": {
+      const helpMessage = helpText();
+      io.stdout(helpMessage);
       return 0;
+    }
     default: {
       const _exhaustiveCheck: never = invocation;
       throw new Error(`Unknown invocation: ${JSON.stringify(_exhaustiveCheck)}`);

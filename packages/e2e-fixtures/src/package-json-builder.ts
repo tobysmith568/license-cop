@@ -92,13 +92,16 @@ const toFileSpecifiers = async (fixtures: FixturePackage[]) => {
   return specifiers;
 };
 
-const toUnpluggedMeta = (fixtures: FixturePackage[]) =>
-  Object.fromEntries(fixtures.map(fixture => [fixturePackages[fixture].name, { unplugged: true }]));
+const toUnpluggedMeta = (fixtures: FixturePackage[]) => {
+  const entries = fixtures.map(fixture => [fixturePackages[fixture].name, { unplugged: true }]);
+  return Object.fromEntries(entries);
+};
 
 // Members are named `member-<directory>` (see `createProject`). npm and yarn 1 resolve a plain range
 // to a workspace member that satisfies it; pnpm and yarn 2+ need the explicit protocol.
 const toMemberSpecifiers = (names: string[], packageManager: PackageManager) => {
   const specifier = fixtureAdapters[packageManager].memberSpecifier;
 
-  return Object.fromEntries(names.map(name => [`member-${name}`, specifier]));
+  const memberEntries = names.map(name => [`member-${name}`, specifier]);
+  return Object.fromEntries(memberEntries);
 };

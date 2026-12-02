@@ -23,7 +23,8 @@ export class NodeModulesEngine extends WalkingDependencyScanningEngine {
     const topNode = await this.treeLoader.load(context.workingDirectory);
     const walker = new NodeModulesWalker(context, this.packageJsonReader, this.logger);
 
-    return await walker.normalizeNodes(topNode.children.values());
+    const childNodes = topNode.children.values();
+    return await walker.normalizeNodes(childNodes);
   }
 }
 
@@ -54,7 +55,8 @@ class NodeModulesWalker {
     // A workspace member is the project's own code, not a dependency of it, so it isn't checked.
     // Its dependencies are (each with its own dev flag), whether hoisted or nested inside it.
     if (node.isWorkspace) {
-      return await this.normalizeNodes(node.children.values());
+      const childNodes = node.children.values();
+      return await this.normalizeNodes(childNodes);
     }
 
     if (!isIncluded(inclusion, node.dev)) {
@@ -63,7 +65,8 @@ class NodeModulesWalker {
 
     const packageJsonPath = join(node.realpath, "package.json");
     const packageJson = await this.packageJsonReader.read(packageJsonPath);
-    const children = await this.normalizeNodes(node.children.values());
+    const childNodes = node.children.values();
+    const children = await this.normalizeNodes(childNodes);
 
     return [{ id: node.pkgid, name: node.name, packageJson, children }];
   }

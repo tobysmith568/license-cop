@@ -42,13 +42,17 @@ describe("createTempDir", () => {
     const dir = await create({ prefix: "my-prefix-" });
 
     await access(dir.path);
-    expect(basename(dir.path)).toStartWith("my-prefix-");
+    const baseName = basename(dir.path);
+    expect(baseName).toStartWith("my-prefix-");
   });
 
   it("should use the OS temp dir by default", async () => {
     const dir = await create();
 
-    expect(dirname(dir.path)).toBe(await realpath(tmpdir()));
+    const parentDirectory = dirname(dir.path);
+    const tempDirectory = tmpdir();
+    const realPath = await realpath(tempDirectory);
+    expect(parentDirectory).toBe(realPath);
   });
 
   it("should create every temp dir inside the directory named by the environment variable", async () => {
@@ -60,8 +64,11 @@ describe("createTempDir", () => {
       const first = await create();
       const second = await create();
 
-      expect(dirname(first.path)).toBe(await realpath(nested));
-      expect(dirname(second.path)).toBe(await realpath(nested));
+      const realNested = await realpath(nested);
+      const firstParent = dirname(first.path);
+      const secondParent = dirname(second.path);
+      expect(firstParent).toBe(realNested);
+      expect(secondParent).toBe(realNested);
     } finally {
       delete process.env[tempRootEnvVariable];
     }
@@ -72,8 +79,13 @@ describe("createTempDir", () => {
 
     await dir.write({ "a.txt": "plain", "nested/b.json": { value: 1 } });
 
-    expect(await readFile(join(dir.path, "a.txt"), "utf8")).toBe("plain");
-    expect(JSON.parse(await readFile(join(dir.path, "nested/b.json"), "utf8"))).toEqual({
+    const aTxtPath = join(dir.path, "a.txt");
+    const plainContents = await readFile(aTxtPath, "utf8");
+    expect(plainContents).toBe("plain");
+    const nestedBJsonPath = join(dir.path, "nested/b.json");
+    const jsonContents = await readFile(nestedBJsonPath, "utf8");
+    const parsedFile = JSON.parse(jsonContents);
+    expect(parsedFile).toEqual({
       value: 1
     });
   });
@@ -83,7 +95,8 @@ describe("createTempDir", () => {
 
     await dir.remove();
 
-    await expect(access(dir.path)).rejects.toThrow();
+    const accessCheck = access(dir.path);
+    await expect(accessCheck).rejects.toThrow();
   });
 
   it("should leave the directory behind when KEEP_TEMP is set", async () => {
@@ -99,7 +112,8 @@ describe("createTempDir", () => {
     }
 
     await access(dir.path);
-    expect(write.output()).toContain(dir.path);
+    const output = write.output();
+    expect(output).toContain(dir.path);
 
     await dir.remove();
   });

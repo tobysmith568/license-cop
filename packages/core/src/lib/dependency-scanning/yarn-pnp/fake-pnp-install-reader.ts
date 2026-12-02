@@ -17,11 +17,12 @@ export class FakePnpInstallReader implements PnpInstallReader {
     const install = new Map<string, PnpPackage>();
 
     for (const pnpPackage of packages) {
+      const dependencyEntries = Object.entries(pnpPackage.dependencies ?? {});
       install.set(pnpPackage.id, {
         id: pnpPackage.id,
         directory: pnpPackage.directory,
         isWorkspace: pnpPackage.isWorkspace ?? false,
-        dependencies: new Map(Object.entries(pnpPackage.dependencies ?? {}))
+        dependencies: new Map(dependencyEntries)
       });
     }
 
