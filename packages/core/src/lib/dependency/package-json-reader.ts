@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { dependencyMapSchema } from "./dependency-map-schema";
 import { JsonFileReader } from "./json-file-reader";
 import { PackageJson, packageJsonSchema } from "./package-json";
 import { PackageJsonError } from "./package-json-error";
@@ -7,16 +8,10 @@ const packageManagerSchema = z.object({
   packageManager: z.string().optional()
 });
 
-const stringResult = z.string();
-const stringResult2 = z.string();
-const stringResult3 = z.string();
-const stringResult4 = z.string();
-const stringResult5 = z.string();
-const stringResult6 = z.string();
 const declaredDependenciesSchema = z.object({
-  dependencies: z.record(stringResult, stringResult2).optional(),
-  devDependencies: z.record(stringResult3, stringResult4).optional(),
-  optionalDependencies: z.record(stringResult5, stringResult6).optional()
+  dependencies: dependencyMapSchema.optional(),
+  devDependencies: dependencyMapSchema.optional(),
+  optionalDependencies: dependencyMapSchema.optional()
 });
 
 export type DeclaredDependencies = {
