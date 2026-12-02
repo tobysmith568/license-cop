@@ -20,9 +20,7 @@ describe("directoryExists", () => {
   it("should be true for an existing directory", async () => {
     const directoryPath = join(dir.path, "directory");
     await mkdir(directoryPath);
-
-    const directoryPath2 = join(dir.path, "directory");
-    const result = await fileSystem.directoryExists(directoryPath2);
+    const result = await fileSystem.directoryExists(directoryPath);
 
     expect(result).toBe(true);
   });
@@ -74,9 +72,7 @@ describe("fileExists", () => {
   it("should be false for a directory", async () => {
     const directoryPath = join(dir.path, "directory");
     await mkdir(directoryPath);
-
-    const directoryPath2 = join(dir.path, "directory");
-    const result = await fileSystem.fileExists(directoryPath2);
+    const result = await fileSystem.fileExists(directoryPath);
 
     expect(result).toBe(false);
   });
@@ -117,15 +113,10 @@ describe("realpath", () => {
   it("should resolve a symlink to its target", async () => {
     const targetPath = join(dir.path, "target");
     await mkdir(targetPath);
-    const targetPath2 = join(dir.path, "target");
     const linkPath = join(dir.path, "link");
-    await symlink(targetPath2, linkPath);
-
-    const linkPath2 = join(dir.path, "link");
-    const result = await fileSystem.realpath(linkPath2);
-
-    const targetPath3 = join(dir.path, "target");
-    const realpathResult = await fileSystem.realpath(targetPath3);
-    expect(result).toBe(realpathResult);
+    await symlink(targetPath, linkPath);
+    const result = await fileSystem.realpath(linkPath);
+    const realPath = await fileSystem.realpath(targetPath);
+    expect(result).toBe(realPath);
   });
 });

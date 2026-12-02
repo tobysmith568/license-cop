@@ -39,18 +39,18 @@ export class PermissivePageObject {
   };
 
   containsThePermissiveConfigContent = async () => {
-    const locator = this.page.getByText(/\/\/ mit-like/i);
-    await expect(locator).toBeVisible();
-    const locator2 = this.page.getByText(/\/\/ apache/i);
-    await expect(locator2).toBeVisible();
-    const locator3 = this.page.getByText(/\/\/ bsd/i);
-    await expect(locator3).toBeVisible();
-    const locator4 = this.page.getByText(/\/\/ creative commons/i);
-    await expect(locator4).toBeVisible();
-    const locator5 = this.page.getByText(/\/\/ microsoft/i);
-    await expect(locator5).toBeVisible();
-    const locator6 = this.page.getByText(/\/\/ other/i);
-    await expect(locator6).toBeVisible();
+    const mitLikeText = this.page.getByText(/\/\/ mit-like/i);
+    await expect(mitLikeText).toBeVisible();
+    const apacheText = this.page.getByText(/\/\/ apache/i);
+    await expect(apacheText).toBeVisible();
+    const bsdText = this.page.getByText(/\/\/ bsd/i);
+    await expect(bsdText).toBeVisible();
+    const creativeCommonsText = this.page.getByText(/\/\/ creative commons/i);
+    await expect(creativeCommonsText).toBeVisible();
+    const microsoftText = this.page.getByText(/\/\/ microsoft/i);
+    await expect(microsoftText).toBeVisible();
+    const otherText = this.page.getByText(/\/\/ other/i);
+    await expect(otherText).toBeVisible();
   };
 
   footer = () => new FooterComponent(this.page);

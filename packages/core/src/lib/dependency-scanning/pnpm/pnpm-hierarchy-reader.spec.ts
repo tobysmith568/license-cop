@@ -72,8 +72,8 @@ describe("LockfilePnpmHierarchyReader", () => {
     const hierarchies = await reader.read([dir.path], dir.path, inclusion);
 
     const prod = hierarchies[dir.path]?.dependencies?.[0];
-    const mapResult = prod?.dependencies?.map(child => child.name);
-    expect(mapResult).toEqual(["prod-child"]);
+    const childNames = prod?.dependencies?.map(child => child.name);
+    expect(childNames).toEqual(["prod-child"]);
     const prod100Path = join(".pnpm", "prod@1.0.0");
     expect(prod?.path).toContain(prod100Path);
   });
@@ -125,7 +125,7 @@ ${snapshots}
 `;
 
   it("should name a package that is shared, or part of a cycle, only after it has been expanded", async () => {
-    const lockfileOfResult = lockfileOf(
+    const lockfile = lockfileOf(
       `    dependencies:
       a:
         specifier: 1.0.0
@@ -147,23 +147,23 @@ ${snapshots}
       b: 1.0.0
 `
     );
-    await install(lockfileOfResult);
+    await install(lockfile);
 
     const hierarchies = await reader.read([dir.path], dir.path, inclusion);
 
     const [a, c] = hierarchies[dir.path]?.dependencies ?? [];
-    const mapResult = a?.dependencies?.map(node => node.name);
-    expect(mapResult).toEqual(["b"]);
-    const mapResult2 = a?.dependencies?.[0]?.dependencies?.map(node => node.name);
-    expect(mapResult2).toEqual(["a"]);
+    const aChildNames = a?.dependencies?.map(node => node.name);
+    expect(aChildNames).toEqual(["b"]);
+    const aGrandchildNames = a?.dependencies?.[0]?.dependencies?.map(node => node.name);
+    expect(aGrandchildNames).toEqual(["a"]);
     expect(a?.dependencies?.[0]?.dependencies?.[0]?.dependencies).toBeUndefined();
-    const mapResult3 = c?.dependencies?.map(node => node.name);
-    expect(mapResult3).toEqual(["b"]);
+    const cChildNames = c?.dependencies?.map(node => node.name);
+    expect(cChildNames).toEqual(["b"]);
     expect(c?.dependencies?.[0]?.dependencies).toBeUndefined();
   });
 
   it("should leave out an optional dependency that pnpm skipped installing", async () => {
-    const lockfileOfResult = lockfileOf(
+    const lockfile = lockfileOf(
       `    dependencies:
       a:
         specifier: 1.0.0
@@ -177,7 +177,7 @@ ${snapshots}
     optional: true
 `
     );
-    await install(lockfileOfResult, ["other-platform@1.0.0"]);
+    await install(lockfile, ["other-platform@1.0.0"]);
 
     const hierarchies = await reader.read([dir.path], dir.path, inclusion);
 
@@ -186,14 +186,14 @@ ${snapshots}
   });
 
   it("should keep a link to another directory, where it points", async () => {
-    const lockfileOfResult = lockfileOf(
+    const lockfile = lockfileOf(
       `    dependencies:
       member:
         specifier: workspace:*
         version: link:../member`,
       ""
     );
-    await install(lockfileOfResult);
+    await install(lockfile);
 
     const hierarchies = await reader.read([dir.path], dir.path, inclusion);
 
@@ -301,8 +301,7 @@ virtualStoreDirMaxLength: 120
   const link = async (linkPath: string, target: string) => {
     const linkDirectory = dirname(linkPath);
     await mkdir(linkDirectory, { recursive: true });
-    const linkDirectory2 = dirname(linkPath);
-    const relativePath = relative(linkDirectory2, target);
+    const relativePath = relative(linkDirectory, target);
     await symlink(relativePath, linkPath);
   };
 
@@ -317,20 +316,19 @@ virtualStoreDirMaxLength: 120
   }
 
   const prodVirtualStore = virtualStore("prod");
-  const prodChildPath = join(prodVirtualStore, "prod-child");
+  const prodChildLinkPath = join(prodVirtualStore, "prod-child");
   const prodChildVirtualStore = virtualStore("prod-child");
-  const prodChildPath2 = join(prodChildVirtualStore, "prod-child");
-  await link(prodChildPath, prodChildPath2);
-  const prodPath = join(modulesDir, "prod");
-  const prodVirtualStore2 = virtualStore("prod");
-  const prodPath2 = join(prodVirtualStore2, "prod");
-  await link(prodPath, prodPath2);
-  const devPath = join(modulesDir, "dev");
+  const prodChildTargetPath = join(prodChildVirtualStore, "prod-child");
+  await link(prodChildLinkPath, prodChildTargetPath);
+  const prodLinkPath = join(modulesDir, "prod");
+  const prodTargetPath = join(prodVirtualStore, "prod");
+  await link(prodLinkPath, prodTargetPath);
+  const devLinkPath = join(modulesDir, "dev");
   const devVirtualStore = virtualStore("dev");
-  const devPath2 = join(devVirtualStore, "dev");
-  await link(devPath, devPath2);
-  const optionalPath = join(modulesDir, "optional");
+  const devTargetPath = join(devVirtualStore, "dev");
+  await link(devLinkPath, devTargetPath);
+  const optionalLinkPath = join(modulesDir, "optional");
   const optionalVirtualStore = virtualStore("optional");
-  const optionalPath2 = join(optionalVirtualStore, "optional");
-  await link(optionalPath, optionalPath2);
+  const optionalTargetPath = join(optionalVirtualStore, "optional");
+  await link(optionalLinkPath, optionalTargetPath);
 };

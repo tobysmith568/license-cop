@@ -49,10 +49,10 @@ describe.each([...packageManagers])("%s workspace root", packageManager => {
   it("should find the dependencies of every member", async () => {
     const result = await check(project.path);
 
-    const namesAndVersionsResult = namesAndVersions(result.allowedLicenses);
-    expect(namesAndVersionsResult).toEqual(["@license-cop/mit-test-package@4.5.6"]);
-    const namesAndVersionsResult2 = namesAndVersions(result.forbiddenLicenses);
-    expect(namesAndVersionsResult2).toEqual(["@license-cop/isc-test-package@1.2.3"]);
+    const allowedNamesAndVersions = namesAndVersions(result.allowedLicenses);
+    expect(allowedNamesAndVersions).toEqual(["@license-cop/mit-test-package@4.5.6"]);
+    const forbiddenNamesAndVersions = namesAndVersions(result.forbiddenLicenses);
+    expect(forbiddenNamesAndVersions).toEqual(["@license-cop/isc-test-package@1.2.3"]);
   });
 
   it("should not report the members themselves", async () => {
@@ -62,8 +62,8 @@ describe.each([...packageManagers])("%s workspace root", packageManager => {
   });
 });
 
-const filterResult = packageManagers.filter(givesEachMemberOwnNodeModules);
-describe.each(filterResult)("%s workspace member", packageManager => {
+const ownNodeModulesManagers = packageManagers.filter(givesEachMemberOwnNodeModules);
+describe.each(ownNodeModulesManagers)("%s workspace member", packageManager => {
   let project: Project;
 
   beforeAll(async () => {
@@ -75,16 +75,18 @@ describe.each(filterResult)("%s workspace member", packageManager => {
   });
 
   it("should find the member's dependencies", async () => {
-    const memberPathResult = project.memberPath("a");
-    const result = await check(memberPathResult);
+    const memberPath = project.memberPath("a");
+    const result = await check(memberPath);
 
-    const namesAndVersionsResult = namesAndVersions(result.allowedLicenses);
-    expect(namesAndVersionsResult).toEqual(["@license-cop/mit-test-package@4.5.6"]);
+    const allowedNamesAndVersions = namesAndVersions(result.allowedLicenses);
+    expect(allowedNamesAndVersions).toEqual(["@license-cop/mit-test-package@4.5.6"]);
   });
 });
 
-const filterResult2 = packageManagers.filter(name => !givesEachMemberOwnNodeModules(name));
-describe.each(filterResult2)("%s workspace member", packageManager => {
+const sharedNodeModulesManagers = packageManagers.filter(
+  name => !givesEachMemberOwnNodeModules(name)
+);
+describe.each(sharedNodeModulesManagers)("%s workspace member", packageManager => {
   let project: Project;
 
   beforeAll(async () => {
@@ -96,8 +98,8 @@ describe.each(filterResult2)("%s workspace member", packageManager => {
   });
 
   it("should be refused, pointing at the workspace root", async () => {
-    const memberPathResult = project.memberPath("a");
-    const act = check(memberPathResult);
+    const memberPath = project.memberPath("a");
+    const act = check(memberPath);
 
     await expect(act).rejects.toThrow(NotInstalledError);
     await expect(act).rejects.toThrow("workspace root");

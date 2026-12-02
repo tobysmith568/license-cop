@@ -139,8 +139,7 @@ describe("InMemoryFileSystem", () => {
 
       const linkPath = join(dir.path, "link");
       const isDirectory = await dir.fileSystem.directoryExists(linkPath);
-      const linkPath2 = join(dir.path, "link");
-      const isFile = await dir.fileSystem.fileExists(linkPath2);
+      const isFile = await dir.fileSystem.fileExists(linkPath);
 
       expect(isDirectory).toBe(false);
       expect(isFile).toBe(false);
@@ -161,11 +160,11 @@ describe("InMemoryFileSystem", () => {
       dir.write({ "target/inner/file.txt": "hello" });
       dir.symlink("link", "target");
 
-      const fileTxtPath = join(dir.path, "link", "inner", "file.txt");
-      const result = await dir.fileSystem.realpath(fileTxtPath);
+      const linkedFilePath = join(dir.path, "link", "inner", "file.txt");
+      const result = await dir.fileSystem.realpath(linkedFilePath);
 
-      const fileTxtPath2 = join(dir.path, "target", "inner", "file.txt");
-      expect(result).toBe(fileTxtPath2);
+      const targetFilePath = join(dir.path, "target", "inner", "file.txt");
+      expect(result).toBe(targetFilePath);
     });
 
     it("should resolve a chain of links", async () => {

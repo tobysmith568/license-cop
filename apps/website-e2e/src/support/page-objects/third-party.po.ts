@@ -29,8 +29,8 @@ export class ThirdPartyPageObject {
     const matches = this.page.getByText(
       /the following npm packages may be included in this project:/i
     );
-    const countResult = await matches.count();
-    expect(countResult).toBeGreaterThan(0);
+    const matchCount = await matches.count();
+    expect(matchCount).toBeGreaterThan(0);
   };
 
   footer = () => new FooterComponent(this.page);

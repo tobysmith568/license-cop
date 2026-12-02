@@ -138,17 +138,17 @@ describe("LicenseDependencyClassifier", () => {
 
     const result = classify([tree]);
 
-    const mapResult = [...result.forbiddenLicenses].map(pkg => pkg.name);
-    expect(mapResult).toEqual(["c"]);
-    const mapResult2 = [...result.allowedLicenses].map(pkg => pkg.name);
-    expect(mapResult2).toEqual(["a", "b"]);
+    const forbiddenNames = [...result.forbiddenLicenses].map(pkg => pkg.name);
+    expect(forbiddenNames).toEqual(["c"]);
+    const allowedNames = [...result.allowedLicenses].map(pkg => pkg.name);
+    expect(allowedNames).toEqual(["a", "b"]);
   });
 
   it("should de-duplicate packages that appear more than once", () => {
     const result = classify([node("a", "MIT", [node("shared", "MIT")]), node("shared", "MIT")]);
 
-    const mapResult = [...result.allowedLicenses].map(pkg => pkg.name);
-    expect(mapResult).toEqual(["a", "shared"]);
+    const allowedNames = [...result.allowedLicenses].map(pkg => pkg.name);
+    expect(allowedNames).toEqual(["a", "shared"]);
   });
 
   it("should treat a compound expression as allowed when every part is allowed", () => {

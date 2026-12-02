@@ -5,6 +5,6 @@ import { dirname } from "node:path";
 export const writeJson = async (path: string, contents: unknown): Promise<void> => {
   const pathDirectory = dirname(path);
   await mkdir(pathDirectory, { recursive: true });
-  const stringifyResult = JSON.stringify(contents, null, 2);
-  await writeFile(path, stringifyResult);
+  const serialized = JSON.stringify(contents, null, 2);
+  await writeFile(path, serialized);
 };

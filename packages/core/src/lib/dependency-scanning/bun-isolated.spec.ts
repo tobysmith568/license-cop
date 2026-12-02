@@ -105,8 +105,8 @@ describe("BunIsolatedEngine", () => {
 
     const result = await scan();
 
-    const mapResult = [...result.allowedLicenses].map(pkg => pkg.name);
-    expect(mapResult).toEqual(["prod"]);
+    const allowedNames = [...result.allowedLicenses].map(pkg => pkg.name);
+    expect(allowedNames).toEqual(["prod"]);
   });
 
   it("should scan a linked workspace member's dependencies instead of the member itself", async () => {

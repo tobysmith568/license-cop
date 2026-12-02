@@ -25,8 +25,8 @@ const createProject = async (
   dependencyKind: "dependencies" | "devDependencies" = "dependencies",
   config: object = {}
 ) => {
-  const packageJsonPath = join(root, "package.json");
-  await writeJson(packageJsonPath, {
+  const projectPackageJsonPath = join(root, "package.json");
+  await writeJson(projectPackageJsonPath, {
     name: "test-project",
     version: "1.0.0",
     [dependencyKind]: { "some-dependency": "2.0.0" }
@@ -36,8 +36,8 @@ const createProject = async (
 
   const dependencyDirectory = join(root, "node_modules", "some-dependency");
   await mkdir(dependencyDirectory, { recursive: true });
-  const packageJsonPath2 = join(dependencyDirectory, "package.json");
-  await writeJson(packageJsonPath2, {
+  const dependencyPackageJsonPath = join(dependencyDirectory, "package.json");
+  await writeJson(dependencyPackageJsonPath, {
     name: "some-dependency",
     version: "2.0.0",
     license: dependencyLicense
@@ -63,8 +63,8 @@ describe("run", () => {
     const exitCode = await run(["--help"], io, directory);
 
     expect(exitCode).toBe(0);
-    const joinResult = io.stdoutLines.join("\n");
-    expect(joinResult).toContain("Usage: license-cop");
+    const stdoutText = io.stdoutLines.join("\n");
+    expect(stdoutText).toContain("Usage: license-cop");
   });
 
   it("should print the version and exit 0", async () => {
@@ -89,8 +89,8 @@ describe("run", () => {
     expect(exitCode).toBe(0);
     const licensesJsonPath = join(directory, ".licenses.json");
     const config = await readFile(licensesJsonPath, "utf8");
-    const parseResult = JSON.parse(config);
-    expect(parseResult).toMatchObject({ licenses: ["MIT", "ISC", "Apache-2.0"] });
+    const parsedConfig = JSON.parse(config);
+    expect(parsedConfig).toMatchObject({ licenses: ["MIT", "ISC", "Apache-2.0"] });
     expect(io.stdoutLines).toContain("Done!");
   });
 
@@ -107,8 +107,8 @@ describe("run", () => {
 
     expect(exitCode).toBe(1);
     expect(io.stderrLines).toHaveLength(1);
-    const joinedPath = join(directory, file);
-    expect(io.stderrLines[0]).toContain(joinedPath);
+    const filePath = join(directory, file);
+    expect(io.stderrLines[0]).toContain(filePath);
     expect(io.stdoutLines).not.toContain("Done!");
   });
 
@@ -182,8 +182,8 @@ describe("run", () => {
 
   it("should only log the verbose lines when --verbose is set", async () => {
     await run(["init"], io, directory);
-    const joinResult = io.stdoutLines.join("\n");
-    expect(joinResult).not.toContain("Writing config file to");
+    const stdoutText = io.stdoutLines.join("\n");
+    expect(stdoutText).not.toContain("Writing config file to");
 
     // The first run made a config, so init would refuse to run again in the same directory
     const otherDirectory = join(directory, "other");
@@ -192,8 +192,8 @@ describe("run", () => {
     const verboseIo = createFakeIo();
     await run(["init", "--verbose"], verboseIo, otherDirectory);
     expect(verboseIo.stdoutLines[0]).toBe("Verbose logging enabled");
-    const joinResult2 = verboseIo.stdoutLines.join("\n");
-    expect(joinResult2).toContain("Writing config file to");
+    const verboseStdoutText = verboseIo.stdoutLines.join("\n");
+    expect(verboseStdoutText).toContain("Writing config file to");
   });
 
   it.each([

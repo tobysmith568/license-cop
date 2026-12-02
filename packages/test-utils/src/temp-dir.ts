@@ -27,8 +27,8 @@ export const createTempDir = async (options: CreateTempDirOptions = {}): Promise
   const root = process.env[tempRootEnvVariable] ?? tmpdir();
   await mkdir(root, { recursive: true });
 
-  const joinedPath = join(root, prefix);
-  const created = await mkdtemp(joinedPath);
+  const prefixPath = join(root, prefix);
+  const created = await mkdtemp(prefixPath);
 
   // On macOS the temp dir sits behind a /var -> /private/var symlink
   const path = await realpath(created);

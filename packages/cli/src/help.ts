@@ -22,8 +22,8 @@ Commands:
 export const versionText = async (): Promise<string> => {
   const packageJsonLocation = fileURLToPath(new URL("../package.json", import.meta.url));
   const contents = await readFile(packageJsonLocation, "utf8");
-  const parseResult = JSON.parse(contents);
-  const { version } = ownPackageJsonSchema.parse(parseResult);
+  const parsedContents = JSON.parse(contents);
+  const { version } = ownPackageJsonSchema.parse(parsedContents);
 
   return `v${version}`;
 };

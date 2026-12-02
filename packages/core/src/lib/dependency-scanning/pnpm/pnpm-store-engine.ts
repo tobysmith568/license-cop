@@ -25,8 +25,8 @@ export class PnpmStoreEngine extends WalkingDependencyScanningEngine {
     const projectPaths = await this.projectLocator.locate(workingDirectory);
     const hierarchies = await this.hierarchyReader.read(projectPaths, workingDirectory, inclusion);
 
-    const mapResult = projectPaths.map(path => resolve(path));
-    const workspaceProjectPaths = new Set(mapResult);
+    const resolvedProjectPaths = projectPaths.map(path => resolve(path));
+    const workspaceProjectPaths = new Set(resolvedProjectPaths);
     const walker = new PnpmWalker(workspaceProjectPaths, this.packageJsonReader, this.logger);
 
     const normalizedNodes: NormalizedNode[] = [];
@@ -68,8 +68,8 @@ class PnpmWalker {
     // A workspace member that another one depends on shows up as a linked dependency. It's the
     // project's own code, not a dependency of it, so it isn't checked. Its dependencies are
     // (they're scanned through its own project too, so this only repeats them, harmlessly)
-    const resolvedPath = resolve(node.path);
-    if (this.workspaceProjectPaths.has(resolvedPath)) {
+    const resolvedNodePath = resolve(node.path);
+    if (this.workspaceProjectPaths.has(resolvedNodePath)) {
       return await this.normalizeNodes(node.dependencies);
     }
 

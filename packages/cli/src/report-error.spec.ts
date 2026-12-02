@@ -64,8 +64,8 @@ describe("reportError", () => {
 
       expect(stderr[0]).toBe("error: something broke");
       expect(stderr[1]).toBe(error.stack);
-      const joinResult = stderr.join("\n");
-      expect(joinResult).not.toContain("--verbose");
+      const stderrText = stderr.join("\n");
+      expect(stderrText).not.toContain("--verbose");
     });
 
     it("should report something that isn't an Error", () => {
@@ -88,8 +88,8 @@ describe("reportError", () => {
     ])("should describe %s as a sentence naming the path", (code, sentence) => {
       const { io, stderr } = createIo();
 
-      const fileSystemErrorResult = fileSystemError(code, "/some/path");
-      reportError(fileSystemErrorResult, io, false);
+      const error = fileSystemError(code, "/some/path");
+      reportError(error, io, false);
 
       expect(stderr[0]).toBe(`error: ${sentence}: /some/path`);
     });

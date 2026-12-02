@@ -54,8 +54,8 @@ export class PackageManagerDetector {
   private async detectFromLockFiles(workingDirectory: string): Promise<PackageManager> {
     for (const candidate of this.candidates) {
       for (const lockFile of candidate.lockFiles) {
-        const joinedPath = join(workingDirectory, lockFile);
-        const exists = await this.fileSystem.fileExists(joinedPath);
+        const lockFilePath = join(workingDirectory, lockFile);
+        const exists = await this.fileSystem.fileExists(lockFilePath);
 
         if (exists) {
           return candidate;

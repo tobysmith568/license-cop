@@ -11,72 +11,72 @@ describe("calculateIssues", () => {
 
   describe("identifiers", () => {
     it("should return no issues for an allowed license", () => {
-      const issuesForResult = issuesFor("MIT", ["MIT"]);
-      expect(issuesForResult).toEqual([]);
+      const issues = issuesFor("MIT", ["MIT"]);
+      expect(issues).toEqual([]);
     });
 
     it("should return the license when it isn't allowed", () => {
-      const issuesForResult = issuesFor("GPL-3.0", ["MIT"]);
-      expect(issuesForResult).toEqual(["GPL-3.0"]);
+      const issues = issuesFor("GPL-3.0", ["MIT"]);
+      expect(issues).toEqual(["GPL-3.0"]);
     });
 
     it("should be case sensitive", () => {
-      const issuesForResult = issuesFor("mit", ["MIT"]);
-      expect(issuesForResult).toEqual(["mit"]);
+      const issues = issuesFor("mit", ["MIT"]);
+      expect(issues).toEqual(["mit"]);
     });
   });
 
   describe("AND expressions", () => {
     it("should return no issues when both licenses are allowed", () => {
-      const issuesForResult = issuesFor("(MIT AND ISC)", ["MIT", "ISC"]);
-      expect(issuesForResult).toEqual([]);
+      const issues = issuesFor("(MIT AND ISC)", ["MIT", "ISC"]);
+      expect(issues).toEqual([]);
     });
 
     it("should return the license that isn't allowed", () => {
-      const issuesForResult = issuesFor("(MIT AND GPL-3.0)", ["MIT"]);
-      expect(issuesForResult).toEqual(["GPL-3.0"]);
+      const issues = issuesFor("(MIT AND GPL-3.0)", ["MIT"]);
+      expect(issues).toEqual(["GPL-3.0"]);
     });
 
     it("should return every license that isn't allowed", () => {
-      const issuesForResult = issuesFor("(GPL-2.0 AND GPL-3.0)", ["MIT"]);
-      expect(issuesForResult).toEqual(["GPL-2.0", "GPL-3.0"]);
+      const issues = issuesFor("(GPL-2.0 AND GPL-3.0)", ["MIT"]);
+      expect(issues).toEqual(["GPL-2.0", "GPL-3.0"]);
     });
   });
 
   describe("OR expressions", () => {
     it("should return no issues when both licenses are allowed", () => {
-      const issuesForResult = issuesFor("(MIT OR ISC)", ["MIT", "ISC"]);
-      expect(issuesForResult).toEqual([]);
+      const issues = issuesFor("(MIT OR ISC)", ["MIT", "ISC"]);
+      expect(issues).toEqual([]);
     });
 
     it("should return no issues when only the left license is allowed", () => {
-      const issuesForResult = issuesFor("(MIT OR GPL-3.0)", ["MIT"]);
-      expect(issuesForResult).toEqual([]);
+      const issues = issuesFor("(MIT OR GPL-3.0)", ["MIT"]);
+      expect(issues).toEqual([]);
     });
 
     it("should return no issues when only the right license is allowed", () => {
-      const issuesForResult = issuesFor("(GPL-3.0 OR MIT)", ["MIT"]);
-      expect(issuesForResult).toEqual([]);
+      const issues = issuesFor("(GPL-3.0 OR MIT)", ["MIT"]);
+      expect(issues).toEqual([]);
     });
 
     it("should return every license when none are allowed", () => {
-      const issuesForResult = issuesFor("(GPL-2.0 OR GPL-3.0)", ["MIT"]);
-      expect(issuesForResult).toEqual(["GPL-2.0", "GPL-3.0"]);
+      const issues = issuesFor("(GPL-2.0 OR GPL-3.0)", ["MIT"]);
+      expect(issues).toEqual(["GPL-2.0", "GPL-3.0"]);
     });
 
     it("should return no issues when an OR is nested in an AND and each side has an allowed license", () => {
-      const issuesForResult = issuesFor("(MIT AND (GPL-3.0 OR ISC))", ["MIT", "ISC"]);
-      expect(issuesForResult).toEqual([]);
+      const issues = issuesFor("(MIT AND (GPL-3.0 OR ISC))", ["MIT", "ISC"]);
+      expect(issues).toEqual([]);
     });
 
     it("should return the issues of a nested OR when the AND's other side is allowed but the OR has no allowed license", () => {
-      const issuesForResult = issuesFor("(MIT AND (GPL-2.0 OR GPL-3.0))", ["MIT"]);
-      expect(issuesForResult).toEqual(["GPL-2.0", "GPL-3.0"]);
+      const issues = issuesFor("(MIT AND (GPL-2.0 OR GPL-3.0))", ["MIT"]);
+      expect(issues).toEqual(["GPL-2.0", "GPL-3.0"]);
     });
 
     it("should return no issues when one side of an OR is allowed and the other is a partly-forbidden AND", () => {
-      const issuesForResult = issuesFor("(MIT OR (GPL-3.0 AND ISC))", ["MIT"]);
-      expect(issuesForResult).toEqual([]);
+      const issues = issuesFor("(MIT OR (GPL-3.0 AND ISC))", ["MIT"]);
+      expect(issues).toEqual([]);
     });
   });
 
@@ -84,13 +84,13 @@ describe("calculateIssues", () => {
     it("should return no issues when the license and the full expression are both allowed", () => {
       const allowed = ["GPL-2.0", "GPL-2.0 WITH Classpath-exception-2.0"];
 
-      const issuesForResult = issuesFor("GPL-2.0 WITH Classpath-exception-2.0", allowed);
-      expect(issuesForResult).toEqual([]);
+      const issues = issuesFor("GPL-2.0 WITH Classpath-exception-2.0", allowed);
+      expect(issues).toEqual([]);
     });
 
     it("should return the whole expression when nothing is allowed", () => {
-      const issuesForResult = issuesFor("GPL-2.0 WITH Classpath-exception-2.0", ["MIT"]);
-      expect(issuesForResult).toEqual(["GPL-2.0 WITH Classpath-exception-2.0"]);
+      const issues = issuesFor("GPL-2.0 WITH Classpath-exception-2.0", ["MIT"]);
+      expect(issues).toEqual(["GPL-2.0 WITH Classpath-exception-2.0"]);
     });
   });
 });

@@ -60,8 +60,8 @@ export const createProject = async (options: ProjectOptions): Promise<Project> =
 
   for (const [name, memberPackageJson] of Object.entries(members ?? {})) {
     const builtMember = await memberPackageJson.build(packageManager);
-    const packageJsonPath2 = join(path, membersDirectory, name, "package.json");
-    await writeJson(packageJsonPath2, {
+    const packageJsonPath = join(path, membersDirectory, name, "package.json");
+    await writeJson(packageJsonPath, {
       ...builtMember,
       name: `member-${name}`
     });

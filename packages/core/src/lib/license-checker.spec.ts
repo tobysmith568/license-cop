@@ -77,8 +77,8 @@ describe("LicenseChecker", () => {
     it("should use pnpm for a pnpm project", async () => {
       dir.write({ "package.json": packageJson({ packageManager: "pnpm@10.0.0" }) });
 
-      const baseOptionsResult = baseOptions();
-      const result = await checker().check(baseOptionsResult);
+      const options = baseOptions();
+      const result = await checker().check(options);
 
       const pnpmEmptyResult = emptyResult("pnpm");
       expect(result).toEqual(pnpmEmptyResult);
@@ -88,8 +88,8 @@ describe("LicenseChecker", () => {
     it("should use npm for an npm project", async () => {
       dir.write({ "package.json": packageJson() });
 
-      const baseOptionsResult = baseOptions();
-      const result = await checker().check(baseOptionsResult);
+      const options = baseOptions();
+      const result = await checker().check(options);
 
       const npmEmptyResult = emptyResult("npm");
       expect(result).toEqual(npmEmptyResult);
@@ -99,8 +99,8 @@ describe("LicenseChecker", () => {
     it("should use the npm engine for yarn, which shares npm's node_modules layout", async () => {
       dir.write({ "package.json": packageJson(), "yarn.lock": "" });
 
-      const baseOptionsResult = baseOptions();
-      const result = await checker().check(baseOptionsResult);
+      const options = baseOptions();
+      const result = await checker().check(options);
 
       const npmEmptyResult = emptyResult("npm");
       expect(result).toEqual(npmEmptyResult);
@@ -111,8 +111,8 @@ describe("LicenseChecker", () => {
     it("should use the Plug'n'Play engine for a yarn project that uses it", async () => {
       dir.write({ "package.json": packageJson(), "yarn.lock": "", ".pnp.cjs": "" });
 
-      const baseOptionsResult = baseOptions();
-      const result = await checker().check(baseOptionsResult);
+      const options = baseOptions();
+      const result = await checker().check(options);
 
       const pnpEmptyResult = emptyResult("pnp");
       expect(result).toEqual(pnpEmptyResult);
@@ -125,8 +125,8 @@ describe("LicenseChecker", () => {
         ".pnp.cjs": ""
       });
 
-      const baseOptionsResult = baseOptions();
-      const result = await checker().check(baseOptionsResult);
+      const options = baseOptions();
+      const result = await checker().check(options);
 
       const pnpEmptyResult = emptyResult("pnp");
       expect(result).toEqual(pnpEmptyResult);
@@ -139,8 +139,8 @@ describe("LicenseChecker", () => {
         ".pnp.cjs": ""
       });
 
-      const baseOptionsResult = baseOptions();
-      const result = await checker().check(baseOptionsResult);
+      const options = baseOptions();
+      const result = await checker().check(options);
 
       const pnpEmptyResult = emptyResult("pnp");
       expect(result).toEqual(pnpEmptyResult);
@@ -149,8 +149,8 @@ describe("LicenseChecker", () => {
     it("should not look for Plug'n'Play files in projects of other package managers", async () => {
       dir.write({ "package.json": packageJson(), ".pnp.cjs": "" });
 
-      const baseOptionsResult = baseOptions();
-      const result = await checker().check(baseOptionsResult);
+      const options = baseOptions();
+      const result = await checker().check(options);
 
       const npmEmptyResult = emptyResult("npm");
       expect(result).toEqual(npmEmptyResult);
@@ -162,8 +162,8 @@ describe("LicenseChecker", () => {
     it("should refuse a project that has dependencies but isn't installed, without scanning it", async () => {
       dir.write({ "package.json": packageJson({ dependencies: { react: "19.0.0" } }) });
 
-      const baseOptionsResult = baseOptions();
-      const act = checker().check(baseOptionsResult);
+      const options = baseOptions();
+      const act = checker().check(options);
 
       await expect(act).rejects.toThrow(NotInstalledError);
       expect(nodeModules.calls).toHaveLength(0);
@@ -175,8 +175,8 @@ describe("LicenseChecker", () => {
         "node_modules/.keep": ""
       });
 
-      const baseOptionsResult = baseOptions();
-      const result = await checker().check(baseOptionsResult);
+      const options = baseOptions();
+      const result = await checker().check(options);
 
       const npmEmptyResult = emptyResult("npm");
       expect(result).toEqual(npmEmptyResult);
@@ -207,8 +207,8 @@ describe("LicenseChecker", () => {
     });
 
     it("should default the dev dependency options to false", async () => {
-      const baseOptionsResult = baseOptions();
-      await checker().check(baseOptionsResult);
+      const checkOptions = baseOptions();
+      await checker().check(checkOptions);
 
       const [options] = nodeModules.calls as [DependencyScanningOptions];
       expect(options.includeDevDependencies).toBe(false);
@@ -216,15 +216,14 @@ describe("LicenseChecker", () => {
     });
 
     it("should resolve a relative working directory against the current directory", async () => {
-      const cwdResult = process.cwd();
-      const relativeDirectory = relative(cwdResult, dir.path);
+      const workingDirectory = process.cwd();
+      const relativeDirectory = relative(workingDirectory, dir.path);
 
       await checker().check({ ...baseOptions(), workingDirectory: relativeDirectory });
 
       const [options] = nodeModules.calls as [DependencyScanningOptions];
-      const cwdResult2 = process.cwd();
-      const joinedPath = join(cwdResult2, relativeDirectory);
-      expect(options.workingDirectory).toBe(joinedPath);
+      const expectedDirectory = join(workingDirectory, relativeDirectory);
+      expect(options.workingDirectory).toBe(expectedDirectory);
     });
 
     it("should default the working directory to the current directory", async () => {
@@ -238,8 +237,8 @@ describe("LicenseChecker", () => {
   });
 
   it("should throw when the working directory has no package.json", async () => {
-    const baseOptionsResult = baseOptions();
-    const act = checker().check(baseOptionsResult);
+    const options = baseOptions();
+    const act = checker().check(options);
 
     await expect(act).rejects.toThrow("Cannot find the file");
   });

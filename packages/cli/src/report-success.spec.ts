@@ -3,7 +3,7 @@ import { describe, expect, it } from "bun:test";
 import type { Io } from "./io";
 import { reportSuccess } from "./report-success";
 
-const createResult = (allowedPackages: number, allowedLicenses: number): CheckLicensesResult => {
+const create = (allowedPackages: number, allowedLicenses: number): CheckLicensesResult => {
   const packages = Array.from({ length: allowedPackages }, (_, i) => ({
     name: `pkg-${i}`,
     version: "1.0.0"
@@ -38,21 +38,21 @@ const report = (result: CheckLicensesResult) => {
 
 describe("reportSuccess", () => {
   it("should only say that no issues were found when nothing was allowed explicitly", () => {
-    const result = createResult(0, 0);
+    const result = create(0, 0);
     const { stdoutLines } = report(result);
 
     expect(stdoutLines).toEqual(["\nDone! No issues found"]);
   });
 
   it("should count the allowed packages", () => {
-    const result = createResult(2, 0);
+    const result = create(2, 0);
     const { stdoutLines } = report(result);
 
     expect(stdoutLines).toEqual(["\nDone! No issues found", "Found 2 allowed packages"]);
   });
 
   it("should count the packages with allowed licenses", () => {
-    const result = createResult(0, 3);
+    const result = create(0, 3);
     const { stdoutLines } = report(result);
 
     expect(stdoutLines).toEqual([
@@ -62,7 +62,7 @@ describe("reportSuccess", () => {
   });
 
   it("should report both counts", () => {
-    const result = createResult(1, 1);
+    const result = create(1, 1);
     const { stdoutLines } = report(result);
 
     expect(stdoutLines).toEqual([
@@ -73,7 +73,7 @@ describe("reportSuccess", () => {
   });
 
   it("should write nothing to stderr", () => {
-    const result = createResult(1, 1);
+    const result = create(1, 1);
     const { stderrLines } = report(result);
 
     expect(stderrLines).toEqual([]);

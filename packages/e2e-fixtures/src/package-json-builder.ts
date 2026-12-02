@@ -102,6 +102,6 @@ const toUnpluggedMeta = (fixtures: FixturePackage[]) => {
 const toMemberSpecifiers = (names: string[], packageManager: PackageManager) => {
   const specifier = fixtureAdapters[packageManager].memberSpecifier;
 
-  const mapResult = names.map(name => [`member-${name}`, specifier]);
-  return Object.fromEntries(mapResult);
+  const memberEntries = names.map(name => [`member-${name}`, specifier]);
+  return Object.fromEntries(memberEntries);
 };

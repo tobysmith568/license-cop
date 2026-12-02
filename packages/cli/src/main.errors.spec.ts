@@ -38,8 +38,8 @@ describe("run", () => {
 
     expect(exitCode).toBe(1);
     expect(stderr[0]).toBe("error: something broke");
-    const joinResult = stderr.join("\n");
-    expect(joinResult).not.toContain("    at ");
+    const stderrText = stderr.join("\n");
+    expect(stderrText).not.toContain("    at ");
   });
 
   it("should include the stack for an unexpected error when --verbose is set", async () => {
@@ -49,7 +49,7 @@ describe("run", () => {
     const exitCode = await run(["--verbose"], io, "/project");
 
     expect(exitCode).toBe(1);
-    const joinResult = stderr.join("\n");
-    expect(joinResult).toContain("    at ");
+    const stderrText = stderr.join("\n");
+    expect(stderrText).toContain("    at ");
   });
 });

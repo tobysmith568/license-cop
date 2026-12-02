@@ -67,8 +67,8 @@ describe("reportFailure", () => {
     );
     const { stderrLines } = report(result);
 
-    const sliceResult = stderrLines.slice(1);
-    expect(sliceResult).toEqual(["Packages with no license:", "a@1.0.0", "b@2.0.0", ""]);
+    const remainingLines = stderrLines.slice(1);
+    expect(remainingLines).toEqual(["Packages with no license:", "a@1.0.0", "b@2.0.0", ""]);
   });
 
   it("should list packages with forbidden licenses", () => {
@@ -78,8 +78,8 @@ describe("reportFailure", () => {
     );
     const { stderrLines } = report(result);
 
-    const sliceResult = stderrLines.slice(1);
-    expect(sliceResult).toEqual(["Packages with forbidden licenses:", "a@1.0.0 - GPL-3.0"]);
+    const remainingLines = stderrLines.slice(1);
+    expect(remainingLines).toEqual(["Packages with forbidden licenses:", "a@1.0.0 - GPL-3.0"]);
   });
 
   it("should say where the forbidden license came from when the expression is different", () => {
@@ -106,8 +106,8 @@ describe("reportFailure", () => {
     );
     const { stderrLines } = report(result);
 
-    const sliceResult = stderrLines.slice(1);
-    expect(sliceResult).toEqual([
+    const remainingLines = stderrLines.slice(1);
+    expect(remainingLines).toEqual([
       "Packages with no license:",
       "a@1.0.0",
       "",

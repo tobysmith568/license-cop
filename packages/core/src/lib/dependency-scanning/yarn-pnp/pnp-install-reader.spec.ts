@@ -41,7 +41,7 @@ describe("PnpApiInstallReader", () => {
     };`;
 
   it("should read every package, with where it is and what it depends on", async () => {
-    const apiExportingResult = apiExporting([
+    const api = apiExporting([
       {
         name: "project",
         reference: "workspace:.",
@@ -55,13 +55,13 @@ describe("PnpApiInstallReader", () => {
         dependencies: []
       }
     ]);
-    await writePnp(apiExportingResult);
+    await writePnp(api);
 
     const install = await reader.read(dir.path);
 
     expect([...install.keys()]).toEqual(["project@workspace:.", "react@npm:18.3.1"]);
-    const getResult = install.get("react@npm:18.3.1");
-    expect(getResult).toEqual({
+    const get = install.get("react@npm:18.3.1");
+    expect(get).toEqual({
       id: "react@npm:18.3.1",
       directory: resolve(dir.path, ".yarn/cache/react-npm-18.3.1.zip/node_modules/react"),
       isWorkspace: false,
@@ -70,7 +70,7 @@ describe("PnpApiInstallReader", () => {
   });
 
   it("should treat a package that is a workspace as one", async () => {
-    const apiExportingResult = apiExporting([
+    const api = apiExporting([
       { name: "project", reference: "workspace:.", location: "./", dependencies: [] },
       {
         name: "member",
@@ -79,7 +79,7 @@ describe("PnpApiInstallReader", () => {
         dependencies: []
       }
     ]);
-    await writePnp(apiExportingResult);
+    await writePnp(api);
 
     const install = await reader.read(dir.path);
 
@@ -88,7 +88,7 @@ describe("PnpApiInstallReader", () => {
   });
 
   it("should resolve a location relative to the .pnp.cjs, including outside the project", async () => {
-    const apiExportingResult = apiExporting([
+    const api = apiExporting([
       {
         name: "react",
         reference: "npm:18.3.1",
@@ -96,25 +96,23 @@ describe("PnpApiInstallReader", () => {
         dependencies: []
       }
     ]);
-    await writePnp(apiExportingResult);
+    await writePnp(api);
 
     const install = await reader.read(dir.path);
 
-    const globalCacheReactZipNodeModulesReactPath = resolve(
+    const globalCacheReactPath = resolve(
       dir.path,
       "../../global-cache/react.zip/node_modules/react"
     );
-    expect(install.get("react@npm:18.3.1")?.directory).toBe(
-      globalCacheReactZipNodeModulesReactPath
-    );
+    expect(install.get("react@npm:18.3.1")?.directory).toBe(globalCacheReactPath);
   });
 
   describe("dependencies", () => {
     const readDependencies = async (dependencies: [string, unknown][]) => {
-      const apiExportingResult = apiExporting([
+      const api = apiExporting([
         { name: "parent", reference: "npm:1.0.0", location: "./parent/", dependencies }
       ]);
-      await writePnp(apiExportingResult);
+      await writePnp(api);
 
       const install = await reader.read(dir.path);
 
@@ -144,10 +142,10 @@ describe("PnpApiInstallReader", () => {
   });
 
   it("should load a .pnp.js, which yarn 2 wrote", async () => {
-    const apiExportingResult = apiExporting([
+    const api = apiExporting([
       { name: "project", reference: "workspace:.", location: "./", dependencies: [] }
     ]);
-    await writePnp(apiExportingResult, ".pnp.js");
+    await writePnp(api, ".pnp.js");
 
     const install = await reader.read(dir.path);
 
@@ -155,8 +153,8 @@ describe("PnpApiInstallReader", () => {
   });
 
   it("should not take over module resolution, which only setup() does", async () => {
-    const apiExportingResult = apiExporting([]);
-    await writePnp(apiExportingResult);
+    const api = apiExporting([]);
+    await writePnp(api);
     const resolveFilename = (Module as unknown as { _resolveFilename: unknown })._resolveFilename;
 
     await reader.read(dir.path);

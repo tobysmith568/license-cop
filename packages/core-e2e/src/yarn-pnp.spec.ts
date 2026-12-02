@@ -42,17 +42,17 @@ describe.each<PackageManager>(["yarn-3-pnp", "yarn-4-pnp"])("%s", packageManager
       const unpluggedPath = join(project.path, ".yarn", "unplugged");
       const stats = await stat(unpluggedPath);
 
-      const isDirectoryResult = stats.isDirectory();
-      expect(isDirectoryResult).toBe(true);
+      const isDirectory = stats.isDirectory();
+      expect(isDirectory).toBe(true);
     });
 
     it("should still find it and what it depends on", async () => {
       const result = await check(project);
 
-      const namesAndVersionsResult = namesAndVersions(result.allowedLicenses);
-      expect(namesAndVersionsResult).toEqual(["@license-cop/uses-isc-test-package@0.0.1"]);
-      const namesAndVersionsResult2 = namesAndVersions(result.forbiddenLicenses);
-      expect(namesAndVersionsResult2).toEqual(["@license-cop/isc-test-package@1.2.3"]);
+      const allowedNamesAndVersions = namesAndVersions(result.allowedLicenses);
+      expect(allowedNamesAndVersions).toEqual(["@license-cop/uses-isc-test-package@0.0.1"]);
+      const forbiddenNamesAndVersions = namesAndVersions(result.forbiddenLicenses);
+      expect(forbiddenNamesAndVersions).toEqual(["@license-cop/isc-test-package@1.2.3"]);
     });
   });
 
@@ -77,8 +77,8 @@ describe.each<PackageManager>(["yarn-3-pnp", "yarn-4-pnp"])("%s", packageManager
     it("should still find the dependencies", async () => {
       const result = await check(project);
 
-      const namesAndVersionsResult = namesAndVersions(result.forbiddenLicenses);
-      expect(namesAndVersionsResult).toEqual(["@license-cop/isc-test-package@1.2.3"]);
+      const forbiddenNamesAndVersions = namesAndVersions(result.forbiddenLicenses);
+      expect(forbiddenNamesAndVersions).toEqual(["@license-cop/isc-test-package@1.2.3"]);
     });
   });
 });

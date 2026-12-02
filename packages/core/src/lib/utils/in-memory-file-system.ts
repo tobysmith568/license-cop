@@ -57,8 +57,8 @@ export class InMemoryFileSystem implements FileSystem {
     const contents = resolved === undefined ? undefined : this.files.get(resolved);
 
     if (contents === undefined) {
-      const noSuchFileResult = this.noSuchFile(path);
-      return await Promise.reject(noSuchFileResult);
+      const noSuchFileError = this.noSuchFile(path);
+      return await Promise.reject(noSuchFileError);
     }
 
     return contents;
@@ -68,8 +68,8 @@ export class InMemoryFileSystem implements FileSystem {
     const resolved = this.resolveLinks(path);
 
     if (resolved === undefined || !this.exists(resolved)) {
-      const noSuchFileResult = this.noSuchFile(path);
-      return await Promise.reject(noSuchFileResult);
+      const noSuchFileError = this.noSuchFile(path);
+      return await Promise.reject(noSuchFileError);
     }
 
     return resolved;

@@ -14,10 +14,10 @@ describe("toInclusion", () => {
 
       expect(inclusion.production).toBe(production);
       expect(inclusion.development).toBe(development);
-      const isIncludedResult = isIncluded(inclusion, false);
-      expect(isIncludedResult).toBe(production);
-      const isIncludedResult2 = isIncluded(inclusion, true);
-      expect(isIncludedResult2).toBe(development);
+      const includesProdPackage = isIncluded(inclusion, false);
+      expect(includesProdPackage).toBe(production);
+      const includesDevPackage = isIncluded(inclusion, true);
+      expect(includesDevPackage).toBe(development);
     }
   );
 });

@@ -35,8 +35,8 @@ const execute = async (invocation: CliInvocation, io: Io): Promise<number> => {
       return 0;
     }
     case "help": {
-      const helpTextResult = helpText();
-      io.stdout(helpTextResult);
+      const helpMessage = helpText();
+      io.stdout(helpMessage);
       return 0;
     }
     default: {

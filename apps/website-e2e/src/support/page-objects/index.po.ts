@@ -39,14 +39,14 @@ class IndexHeroComponent {
   constructor(private readonly page: Page) {}
 
   containsTheTitle = async () => {
-    const firstResult = this.page
+    const first = this.page
       .getByRole("heading", { name: "License-Cop", level: 1, exact: true })
       .first();
-    await expect(firstResult).toBeVisible();
+    await expect(first).toBeVisible();
   };
 
   containsTheInstallCommand = async () => {
-    const locator = this.page.getByText(/npm install license-cop --save-dev/i);
-    await expect(locator).toBeVisible();
+    const installCommandText = this.page.getByText(/npm install license-cop --save-dev/i);
+    await expect(installCommandText).toBeVisible();
   };
 }

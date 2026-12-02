@@ -29,8 +29,8 @@ export const parseCliArgs = (args: string[], defaultDirectory: string): CliInvoc
   const result = cliInvocationSchema.safeParse(candidate);
 
   if (!result.success) {
-    const firstMessageResult = firstMessage(result.error);
-    throw new UsageError(firstMessageResult);
+    const message = firstMessage(result.error);
+    throw new UsageError(message);
   }
 
   return result.data;
