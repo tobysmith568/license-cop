@@ -111,8 +111,8 @@
         "npm-10": "npm:npm@10.9.11",
         "npm-11": "npm:npm@11.21.3",
         "npm-12": "npm:npm@12.2.3",
-        "pnpm-10": "npm:pnpm@10.34.9",
-        "pnpm-11": "npm:pnpm@11.29.0",
+        "pnpm-10": "npm:pnpm@10.34.10",
+        "pnpm-11": "npm:pnpm@11.29.1",
         "pnpm-12": "npm:pnpm@12.29.0",
         "yarn-1": "npm:yarn@1.22.22",
         "yarn-3": "npm:@yarnpkg/cli-dist@3.8.7",
@@ -2075,9 +2075,9 @@
 
     "playwright-core": ["playwright-core@1.63.0", "", { "bin": { "playwright-core": "cli.js" } }, "sha512-rYCsBF/M5HjUch52bbtVONEFjv6Xu8sm8h72dNlR5bzIE1fvC/bxgspzkjSfU+MweEMmPM8KJebG6nnyxo5mCg=="],
 
-    "pnpm-10": ["pnpm@10.34.9", "", { "bin": { "pnpm": "bin/pnpm.cjs", "pnpx": "bin/pnpx.cjs" } }, "sha512-9JtajqD97bRLs8DB1ldQkqU8KVDZW3rRXfEfF5dId6LeOgHAfpNOmyjOcW5RwJqUlixzBtCb4uHksYqMh2L9Mg=="],
+    "pnpm-10": ["pnpm@10.34.10", "", { "bin": { "pnpm": "bin/pnpm.cjs", "pnpx": "bin/pnpx.cjs" } }, "sha512-0/VP2B0ZRYbSINWus5ieYnqjzQrYomFiuuKkpuCkF41emQVtjTP2MDSwYz2pQsf1n4Q7q6Nxapg3qCbJqqAeSg=="],
 
-    "pnpm-11": ["pnpm@11.29.0", "", { "bin": { "pn": "bin/pnpm.mjs", "pnx": "bin/pnpx.mjs", "pnpm": "bin/pnpm.mjs", "pnpx": "bin/pnpx.mjs" } }, "sha512-2RP5s3zV/meABS6Al3Ttq7e9z2mm5tm4/Ts4vAUvqKfYkbbCAaOPtQSgf/zi5ejCYu9U+49X22LyLTU6MLyKlg=="],
+    "pnpm-11": ["pnpm@11.29.1", "", { "bin": { "pn": "bin/pnpm.mjs", "pnx": "bin/pnpx.mjs", "pnpm": "bin/pnpm.mjs", "pnpx": "bin/pnpx.mjs" } }, "sha512-wTrf2/a6mt25cUyk3JU4gZ1JwW7T8UL/HVCcJZ34JTePaISqbGc7DGfe1dCOfKXgUjk6TWOPcu85gUcpiYNscw=="],
 
     "pnpm-12": ["pnpm@12.29.0", "", { "optionalDependencies": { "@pnpm/exe.android-arm64": "12.29.0", "@pnpm/exe.android-x64": "12.29.0", "@pnpm/exe.darwin-arm64": "12.29.0", "@pnpm/exe.darwin-x64": "12.29.0", "@pnpm/exe.freebsd-x64": "12.29.0", "@pnpm/exe.linux-arm64": "12.29.0", "@pnpm/exe.linux-arm64-musl": "12.29.0", "@pnpm/exe.linux-loong64": "12.29.0", "@pnpm/exe.linux-ppc64": "12.29.0", "@pnpm/exe.linux-riscv64": "12.29.0", "@pnpm/exe.linux-s390x": "12.29.0", "@pnpm/exe.linux-x64": "12.29.0", "@pnpm/exe.linux-x64-musl": "12.29.0", "@pnpm/exe.netbsd-x64": "12.29.0", "@pnpm/exe.win32-arm64": "12.29.0", "@pnpm/exe.win32-x64": "12.29.0" }, "hasInstallScript": true, "bin": { "pn": "pn", "pnx": "pnx", "pnpm": "pnpm", "pnpx": "pnpx" } }, "sha512-3q6a4pKKUXx0tiL0aCmoYSZcAk2KJvCQDVUaiU8CaVG4w6i/oJzM2hUtNUra4p/eozZn9nrWsZwHlFClI5oocQ=="],
 
